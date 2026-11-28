@@ -187,17 +187,23 @@ export async function probePtz() {
 
 /**
  * The site's camera permission, then whether the camera opens. A headless Chromium refuses a
- * camera it would have to ask for, so `opened` means the site already had a grant.
+ * camera it would have to ask for, so `opened` means the site already had a grant. A headless
+ * Firefox shows a prompt no one can answer instead, so after `wait` milliseconds `camera` is
+ * `no answer` (pass `wait` there; Chromium never needs it).
  */
-export async function probePermission() {
+export async function probePermission(wait?: number) {
 	const state = (await navigator.permissions.query({ name: 'camera' as PermissionName })).state;
-	let camera: string;
-	try {
-		const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-		for (const track of stream.getTracks()) track.stop();
-		camera = 'opened';
-	} catch (e) {
-		camera = (e as Error).name;
-	}
+	const open = navigator.mediaDevices.getUserMedia({ video: true }).then(
+		(stream) => {
+			for (const track of stream.getTracks()) track.stop();
+			return 'opened';
+		},
+		(e: Error) => e.name
+	);
+	const timeout =
+		wait === undefined
+			? []
+			: [new Promise<string>((done) => setTimeout(() => done('no answer'), wait))];
+	const camera = await Promise.race([open, ...timeout]);
 	return { state, camera };
 }
