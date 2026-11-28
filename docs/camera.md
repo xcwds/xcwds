@@ -91,11 +91,11 @@ isn't covered, since a headless browser shows no prompt.
 `examples/minimal/e2e-firefox/camera-permission.test.ts` does the same in Firefox, with its
 prompt left on. A headless Firefox doesn't refuse: it shows a prompt no one can answer, and the
 site's permission stays `prompt`. So the test writes an Allow for one site and a Block for
-another into the profile's `permissions.sqlite` while Firefox is closed, the way Firefox stores
-an answer with "Remember this decision" ticked. Over two relaunches the allowed site opens the
-camera without a prompt and reads `granted`, the blocked one is refused and reads `denied`, a
-third site is still asked, and both answers are still in the profile. An answer given without
-"Remember this decision" isn't covered.
+another into the profile's `permissions.sqlite` while Firefox is closed, as rows that never
+expire. Over two relaunches the allowed site opens the camera without a prompt and reads
+`granted`, the blocked one is refused and reads `denied`, a third site is still asked, and both
+answers are still in the profile. What a real prompt stores when someone answers it, with
+"Remember this decision" ticked or not, isn't covered, since the test can't answer one.
 
 The Firefox cells come from the same probes in `examples/minimal/e2e-firefox/`, run in an
 installed Firefox with its fake camera and microphone (`media.navigator.streams.fake`):

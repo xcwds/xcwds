@@ -3,7 +3,7 @@
 // same profile, as a person quits and reopens it. The rest of this suite turns the camera prompt
 // off (`media.navigator.permission.disabled`), so these launches leave it on. A headless Firefox
 // shows a prompt no one can answer, so the answers go into the profile's `permissions.sqlite`
-// while Firefox is closed, the way Firefox stores an Allow or Block with "Remember this decision".
+// while Firefox is closed, as rows that never expire. What a real prompt stores isn't covered.
 import { expect, test, firefox, type BrowserContext } from '@playwright/test';
 import { serveStatic, type StaticServer } from '@xcwds/testing/playwright';
 import { mkdtemp, rm } from 'node:fs/promises';
