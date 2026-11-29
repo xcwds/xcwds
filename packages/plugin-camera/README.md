@@ -179,8 +179,8 @@ camera.stop();
   `maxDigitalZoom` (default 4). Firefox never reports camera zoom, so it always gets
   digital zoom. **`setTorch(on)`** where the camera has a light.
 - **`capture(video)`** takes a full-resolution still with `ImageCapture.takePhoto()` where it
-  works (Chromium on Android), else the viewfinder's current frame, crops it to the digital zoom
-  and re-encodes it from pixels: `{ ok: true, photo: { blob, width, height, type, takenAt } }`,
+  works (Chromium on Android, and Safari since iOS 18.4 by published data), else the
+  viewfinder's current frame, crops it to the digital zoom and re-encodes it from pixels: `{ ok: true, photo: { blob, width, height, type, takenAt } }`,
   or `{ ok: false, error }`. `capturing` is true until the photo is encoded.
 
 Options: `facing`, `type` (`image/jpeg` or `image/webp`), `quality`, `maxSide` and
