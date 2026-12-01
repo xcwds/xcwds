@@ -1,8 +1,8 @@
 /**
  * Which audio format to record in (#150). Browsers differ: Chromium records WebM, Firefox WebM or
- * Ogg, Safari MP4, and each says which it can through `MediaRecorder.isTypeSupported`. All three
- * are Opus or AAC, which suit voice. Safe to import during prerender: nothing here touches the
- * browser.
+ * Ogg, Safari WebM since 18.4 and MP4 before, and each says which it can through
+ * `MediaRecorder.isTypeSupported`. All three are Opus or AAC, which suit voice. Safe to import
+ * during prerender: nothing here touches the browser.
  */
 
 export type Format = {

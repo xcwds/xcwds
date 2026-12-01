@@ -83,10 +83,11 @@ pauses), `level()` (0 to 1 for -60 dB to 0 dB, for a meter, from an `AnalyserNod
 A chunk is saved every 3 seconds (`timeslice`), so a crash loses at most the last few.
 
 - **Formats differ by browser.** From `@xcwds/plugin-recorder/format`, `pickFormat` takes the
-  first one `MediaRecorder.isTypeSupported` accepts: WebM/Opus (Chromium, Firefox), Ogg/Opus
-  (Firefox), MP4 (Safari); with none of them, the browser picks. The type actually written is
-  saved with each recording, and `extensionFor(type)` names a file for it. What each browser
-  records and plays back is in [Camera support](../../docs/camera.md#microphone-and-recording).
+  first one `MediaRecorder.isTypeSupported` accepts: WebM/Opus (Chromium, Firefox, Safari 18.4
+  and later), Ogg/Opus (Firefox), MP4 (older Safari); with none of them, the browser picks. The
+  type actually written is saved with each recording, and `extensionFor(type)` names a file for
+  it. What each browser records and plays back is in
+  [Camera support](../../docs/camera.md#microphone-and-recording).
 - **Backgrounding.** Mobile browsers may turn the microphone off while the app is in the
   background (iOS does). When the microphone's track ends or the recorder fails mid-recording, it
   stops, saves what was recorded and says why in `notice`. It never claims to record in the
