@@ -77,7 +77,7 @@ jobs:
     concurrency:
       group: agent-pr-${{ github.event.repository.name }}-${{ needs.gate.outputs.pr }}
       cancel-in-progress: false
-    uses: xcwds/xcwds/.github/workflows/agent.yml@main
+    uses: xcwds/xcwds/.github/workflows/agent.yml@f7dbdf698227f724c3e28958b780976fe53621c2 # main
     with:
       prompt: .github/agents/followup.md
       repos: ${{ github.event.repository.name }}

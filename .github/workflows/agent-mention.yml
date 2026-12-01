@@ -48,7 +48,7 @@ jobs:
           && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association))
       )
     # From main, never from the PR's branch: a review event would otherwise run the branch's copy.
-    uses: xcwds/xcwds/.github/workflows/agent.yml@main
+    uses: xcwds/xcwds/.github/workflows/agent.yml@f7dbdf698227f724c3e28958b780976fe53621c2 # main
     with:
       prompt: .github/agents/mention.md
       repos: xcwds
