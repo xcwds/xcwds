@@ -10,7 +10,7 @@ describe('pickFormat', () => {
 		);
 		// Firefox without WebM: Ogg.
 		expect(pickFormat(supports(['audio/ogg;codecs=opus']))?.extension).toBe('ogg');
-		// Safari: MP4.
+		// Older Safari (before 18.4): MP4.
 		expect(pickFormat(supports(['audio/mp4']))?.extension).toBe('m4a');
 	});
 
