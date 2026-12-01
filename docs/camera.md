@@ -47,9 +47,9 @@ video, no Web Share with files means Save.
 | -------------------------------------------------------------------- | ------------------------------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------ |
 | [`getUserMedia`][gum] audio                                          | 📚 yes                                | 📚 yes                         | 📚 yes · 📱 check (may ask on every launch)                                                                                | ✅ yes (Chromium 159, Linux)                              | ✅ yes (Firefox 160, Linux)                |
 | `echoCancellation`, `noiseSuppression`, `autoGainControl` turned off | 📚 yes                                | 📚 yes                         | 📱 check                                                                                                                   | ✅ yes, all three (Chromium 159)                          | ✅ yes, all three (Firefox 160)            |
-| [`MediaRecorder`][mr] [types][mr-type]: WebM/Opus · Ogg/Opus · MP4   | 📚 yes · no · yes since Chrome 126    | 📚 yes · yes · no              | 📚 no · no · yes (AAC); 📱 check WebM, which newer versions may record                                                     | ✅ yes · no · yes, Opus in MP4 (Chromium 159)             | ✅ yes · yes · no (Firefox 160)            |
+| [`MediaRecorder`][mr] [types][mr-type]: WebM/Opus · Ogg/Opus · MP4   | 📚 yes · no · yes since Chrome 126    | 📚 yes · yes · no              | 📚 yes since iOS 18.4 ([WebKit][wk-184]) · no · yes (AAC)                                                                  | ✅ yes · no · yes, Opus in MP4 (Chromium 159)             | ✅ yes · yes · no (Firefox 160)            |
 | Chunks every `timeslice`, joined into one file that plays            | 📚 yes                                | 📚 yes                         | 📱 check (MP4 chunks are only playable joined)                                                                             | ✅ yes (Chromium 159)                                     | ✅ yes (Firefox 160)                       |
-| `<audio>` [plays][cpt] WebM/Opus · Ogg/Opus · MP4 AAC                | 📚 yes · yes · yes                    | 📚 yes · yes · yes             | 📱 check · 📱 check · 📚 yes                                                                                               | ✅ yes · yes · yes (Chromium 159)                         | ✅ yes · yes · yes (Firefox 160)           |
+| `<audio>` [plays][cpt] WebM/Opus · Ogg/Opus · MP4 AAC                | 📚 yes · yes · yes                    | 📚 yes · yes · yes             | 📚 yes since iOS 17.4 ([Safari 17.4][s-174], [WebKit 238546][wk-webm]) · yes since iOS 18.4 ([WebKit][wk-184]) · yes       | ✅ yes · yes · yes (Chromium 159)                         | ✅ yes · yes · yes (Firefox 160)           |
 | The microphone when the page is hidden or the phone locks            | 📱 check (reported to keep recording) | 📱 check                       | 📱 check (reported to stop: the plugin saves and says so)                                                                  | 📚 keeps recording                                        | 📚 keeps recording                         |
 | [Screen Wake Lock][wake]                                             | 📚 yes                                | 📚 yes since Firefox 126       | 📚 yes since iOS 16.4 · 📚 yes since iOS 18.4; before, not in Home Screen apps ([BCD][bcd-wake], [WebKit 254545][wk-wake]) | ✅ yes (Chromium 159)                                     | ✅ yes (Firefox 160), 📚 since Firefox 126 |
 | [Web Locks][locks] (`navigator.locks`)                               | 📚 yes                                | 📚 yes                         | 📚 yes since Safari 15.4                                                                                                   | ✅ yes (Chromium 159)                                     | ✅ yes (Firefox 160)                       |
@@ -137,8 +137,9 @@ plugins do come first:
    no photo back).
 3. Every phone: what happens to the stream when the page is hidden, the phone locks, and the app is
    reopened; the largest stream with and without `ideal` constraints.
-4. Safari on iOS: which types `MediaRecorder` records and `<audio>` plays, the voice processing
-   switches, and the microphone in the background (with a Home Screen app too).
+4. Safari on iOS: whether the WebM it records (📚 since iOS 18.4, which the recorder picks there
+   ahead of MP4) joins from chunks into a file that plays, the voice processing switches, and the
+   microphone in the background (with a Home Screen app too).
 
 ## What the page can't control
 
@@ -199,6 +200,9 @@ WebKit, so it behaves like Safari.
 [bz-zoom]: https://bugzilla.mozilla.org/show_bug.cgi?id=1419688
 [mr]: https://developer.mozilla.org/en-US/docs/Web/API/MediaRecorder
 [mr-type]: https://developer.mozilla.org/en-US/docs/Web/API/MediaRecorder/isTypeSupported_static
+[wk-184]: https://webkit.org/blog/16574/webkit-features-in-safari-18-4/
+[s-174]: https://developer.apple.com/documentation/safari-release-notes/safari-17_4-release-notes
+[wk-webm]: https://webkit.org/b/238546
 [cpt]: https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/canPlayType
 [wake]: https://developer.mozilla.org/en-US/docs/Web/API/Screen_Wake_Lock_API
 [locks]: https://developer.mozilla.org/en-US/docs/Web/API/Web_Locks_API
