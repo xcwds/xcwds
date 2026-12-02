@@ -244,14 +244,17 @@ export async function startWatch() {
 	return document.visibilityState;
 }
 
-/** The counts `startWatch` keeps, and each track's state. */
+/**
+ * The counts `startWatch` keeps, and each track's state, sorted: the order of `getTracks()` is up
+ * to the browser.
+ */
 export function readWatch() {
 	const watch = (window as unknown as { watch: Watch }).watch;
 	return {
 		visibility: document.visibilityState,
 		frames: watch.frames,
 		chunks: watch.chunks,
-		tracks: watch.tracks.map((t) => `${t.kind} ${t.readyState}${t.muted ? ' muted' : ''}`),
+		tracks: watch.tracks.map((t) => `${t.kind} ${t.readyState}${t.muted ? ' muted' : ''}`).sort(),
 		log: [...watch.log]
 	};
 }
