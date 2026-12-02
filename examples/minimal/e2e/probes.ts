@@ -207,3 +207,54 @@ export async function probePermission(wait?: number) {
 	const camera = await Promise.race([open, ...timeout]);
 	return { state, camera };
 }
+
+type Watch = { log: string[]; frames: number; chunks: number; tracks: MediaStreamTrack[] };
+
+/**
+ * Starts the camera and the microphone and keeps count while the page is hidden (#143): video
+ * frames shown, recorder chunks with data, and each visibility change and track `mute`, `unmute`
+ * or `ended`. Read the counts with `readWatch`.
+ */
+export async function startWatch() {
+	const watch: Watch = { log: [], frames: 0, chunks: 0, tracks: [] };
+	(window as unknown as { watch: Watch }).watch = watch;
+	document.addEventListener('visibilitychange', () => watch.log.push(document.visibilityState));
+	const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+	watch.tracks = stream.getTracks();
+	for (const track of watch.tracks) {
+		for (const type of ['mute', 'unmute', 'ended']) {
+			track.addEventListener(type, () => watch.log.push(`${track.kind} ${type}`));
+		}
+	}
+	const video = document.createElement('video');
+	video.muted = true;
+	video.srcObject = new MediaStream(stream.getVideoTracks());
+	document.body.append(video);
+	await video.play();
+	const frame = () => {
+		watch.frames++;
+		video.requestVideoFrameCallback(frame);
+	};
+	video.requestVideoFrameCallback(frame);
+	const recorder = new MediaRecorder(new MediaStream(stream.getAudioTracks()));
+	recorder.ondataavailable = (e) => {
+		if (e.data.size) watch.chunks++;
+	};
+	recorder.start(250);
+	return document.visibilityState;
+}
+
+/**
+ * The counts `startWatch` keeps, and each track's state, sorted: the order of `getTracks()` is up
+ * to the browser.
+ */
+export function readWatch() {
+	const watch = (window as unknown as { watch: Watch }).watch;
+	return {
+		visibility: document.visibilityState,
+		frames: watch.frames,
+		chunks: watch.chunks,
+		tracks: watch.tracks.map((t) => `${t.kind} ${t.readyState}${t.muted ? ' muted' : ''}`).sort(),
+		log: [...watch.log]
+	};
+}
