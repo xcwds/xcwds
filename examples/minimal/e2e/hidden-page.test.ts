@@ -90,6 +90,8 @@ test('Chromium keeps the camera and microphone going in a hidden tab, as docs/ca
 
 	const hidden = await page.evaluate(readWatch);
 	const delivered = await page.evaluate(deliveredFrames);
+	// `null` means this Chromium has no `MediaStreamTrack.stats`, not that the camera stopped.
+	expect(delivered, 'MediaStreamTrack.stats.deliveredFrames').toEqual(expect.any(Number));
 	await page.waitForTimeout(2000);
 	const later = await page.evaluate(readWatch);
 	expect(later.visibility).toBe('hidden');
