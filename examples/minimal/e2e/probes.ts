@@ -245,6 +245,18 @@ export async function startWatch() {
 }
 
 /**
+ * The frames the camera's track has delivered to the page, from Chromium's `MediaStreamTrack.stats`
+ * (`null` where a browser has none). Unlike `startWatch`'s count of frames shown, it keeps going
+ * while nothing on the page is painted.
+ */
+export function deliveredFrames(): number | null {
+	const watch = (window as unknown as { watch: Watch }).watch;
+	const video = watch.tracks.find((t) => t.kind === 'video') as
+		(MediaStreamTrack & { stats?: { deliveredFrames: number } }) | undefined;
+	return video?.stats?.deliveredFrames ?? null;
+}
+
+/**
  * The counts `startWatch` keeps, and each track's state, sorted: the order of `getTracks()` is up
  * to the browser.
  */
