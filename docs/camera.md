@@ -80,10 +80,12 @@ and a headless Firefox shows a prompt no one can answer. Firefox keeps an Allow 
 `WebRTCParent.sys.mjs`, keyed by the camera's id, plus an hour's grace once it stops, set by
 `privacy.webrtc.deviceGracePeriodTimeoutMs`), and only "Remember for all cameras" in the prompt
 stores an Allow for the whole site. A request that names a facing or a device (in
-`WebRTCChild.sys.mjs`, `facingMode`, even as `ideal`, counts) skips the prompt only when the camera
-that fits it best is already allowed, so the camera plugin's Switch, which asks for the other
-`facingMode`, prompts again in Firefox unless that box was ticked. On a computer with two cameras
-that's the 📱 left to check.
+[`WebRTCChild.sys.mjs`][ff-child], `facingMode`, even as `ideal`, counts) skips the prompt only
+when the camera that fits it best is already allowed. So where cameras report their facing, as
+phones' do, the camera plugin's Switch, which asks for the other `facingMode`, prompts again in
+Firefox unless that box was ticked. Webcams on a computer usually report none, so neither fits
+better: the first may be the allowed one, and then the Switch gets it back with no prompt and no
+switch. Both are 📚 until checked on a computer with two cameras, the 📱 left in the cell.
 
 `examples/minimal/e2e/camera-permission.test.ts` checks that the answer is remembered: it
 closes Chromium and launches it again on the same profile, as a person quits and reopens the
@@ -216,6 +218,7 @@ WebKit, so it behaves like Safari.
 [bz-ic]: https://bugzilla.mozilla.org/show_bug.cgi?id=888177
 [bz-zoom]: https://bugzilla.mozilla.org/show_bug.cgi?id=1419688
 [ff-perm]: https://github.com/mozilla-firefox/firefox/blob/main/browser/actors/WebRTCParent.sys.mjs
+[ff-child]: https://github.com/mozilla-firefox/firefox/blob/main/browser/actors/WebRTCChild.sys.mjs
 [mr]: https://developer.mozilla.org/en-US/docs/Web/API/MediaRecorder
 [mr-type]: https://developer.mozilla.org/en-US/docs/Web/API/MediaRecorder/isTypeSupported_static
 [wk-184]: https://webkit.org/blog/16574/webkit-features-in-safari-18-4/
