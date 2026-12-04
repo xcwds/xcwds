@@ -75,17 +75,18 @@ plugin never asks, so in Chrome it offers the digital zoom unless the site alrea
 permission.
 `examples/minimal/e2e/camera-switch.test.ts` checks the switch with two fake cameras, the camera
 permission granted and no fake prompt UI, so a camera the grant didn't cover would be refused.
-Firefox's switch is 📚 from Firefox's own code, not checked: its fake camera is a single device,
-and a headless Firefox shows a prompt no one can answer. Firefox keeps an Allow per camera (in
-`WebRTCParent.sys.mjs`, keyed by the camera's id, plus an hour's grace once it stops, set by
+Firefox's switch on a computer is 📚 from Firefox's own desktop code, not checked: its fake camera
+is a single device, and a headless Firefox shows a prompt no one can answer. Firefox keeps an Allow
+per camera (in [`WebRTCParent.sys.mjs`][ff-perm], keyed by the camera's id, plus an hour's grace once it stops, set by
 `privacy.webrtc.deviceGracePeriodTimeoutMs`), and only "Remember for all cameras" in the prompt
 stores an Allow for the whole site. A request that names a facing or a device (in
 [`WebRTCChild.sys.mjs`][ff-child], `facingMode`, even as `ideal`, counts) skips the prompt only
-when the camera that fits it best is already allowed. So where cameras report their facing, as
-phones' do, the camera plugin's Switch, which asks for the other `facingMode`, prompts again in
-Firefox unless that box was ticked. Webcams on a computer usually report none, so neither fits
-better: the first may be the allowed one, and then the Switch gets it back with no prompt and no
-switch. Both are 📚 until checked on a computer with two cameras, the 📱 left in the cell.
+when the camera that fits it best is already allowed. So where the cameras report their facing, the
+camera plugin's Switch, which asks for the other `facingMode`, prompts again unless that box was
+ticked. Webcams usually report none, so neither fits better: the first may be the allowed one, and
+then the Switch gets it back with no prompt and no switch. Both are 📚 until checked on a computer
+with two cameras, the 📱 left in the cell. Firefox for Android prompts through GeckoView instead,
+which this code doesn't cover, so its cell stays 📱.
 
 `examples/minimal/e2e/camera-permission.test.ts` checks that the answer is remembered: it
 closes Chromium and launches it again on the same profile, as a person quits and reopens the
