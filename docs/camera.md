@@ -128,15 +128,16 @@ seen before. Chromium answers at once with a refusal and shows no prompt; the
 the permission reads `prompt`, because it's waiting on a prompt the test can't see. That's why
 the camera plugin asks only once it has saved a photo, never when it opens.
 
-The phone cells for `persist()` are 📚 from the browsers' own code. Firefox for Android hands
-Gecko's `persistent-storage` request to the app ([GeckoView][gv-persist], as of commit `3b9fb2f`), whose default for
-"Persistent Storage" is to ask ([`PhoneFeature`][ff-persist-default]): a prompt "Allow … to store
-data in persistent storage?" with no "remember" box, because the answer is always kept for the
-site ([`SitePermissionsFeature`][ff-persist]). Safari shows no prompt at all. WebKit grants `persist()` only to
-a top-level page whose site is exempt from website data deletion, and refuses it in a third-party
-frame ([`NetworkStorageManager.cpp`][wk-persist], as of commit `8791922`). The exempt sites are a
-Home Screen app's own site, app-bound and managed domains, and sites the browser lists through
-`_persistedSites` (iOS 18.2 and later) ([`ResourceLoadStatisticsStore.cpp`][wk-exempt],
+The phone cells for `persist()` are 📚 from the browsers' own code. Firefox for Android hands Gecko's
+`persistent-storage` request to the app ([GeckoView][gv-persist], as of commit `3b9fb2f`), whose
+default for "Persistent Storage" is to ask ([`PhoneFeature`][ff-persist-default]): a prompt "Allow …
+to store data in persistent storage?" with no "remember" box, because the answer is always kept for
+the site ([`SitePermissionsFeature`][ff-persist]). Safari shows no prompt at all. WebKit grants
+`persist()` only to a top-level page whose site is exempt from website data deletion, and refuses it
+in a third-party frame ([`NetworkStorageManager.cpp`][wk-persist], as of commit `8791922`). The
+exempt sites are a Home Screen app's own site, app-bound and managed domains, and sites the browser
+lists through `_persistedSites` (iOS 18.2 and later)
+([`ResourceLoadStatisticsStore.cpp`][wk-exempt],
 [`WKWebsiteDataStorePrivate.h`][wk-persisted-sites]); which sites Safari lists isn't public. So in
 Safari a photo is safest in the Home Screen app, which matches WebKit's [storage policy][wk-storage]
 (it grants `persist()` on "heuristics like whether the website is opened as a Home Screen Web App").
