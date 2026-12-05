@@ -1,5 +1,12 @@
 # @xcwds/plugin-camera
 
+## 0.5.2
+
+### Patch Changes
+
+- f7dbdf6: README: `capture()` gets a full-resolution still from `ImageCapture.takePhoto()` in Safari too, since iOS 18.4 by published data, not only in Chromium on Android.
+- 15954d5: Reformat Svelte components for prettier-plugin-svelte 4.2, which puts element content on its own lines. Svelte 5 trims whitespace at the start and end of an element, so nothing renders differently. Apps from `npm create @xcwds` with the scanner get the same layout.
+
 ## 0.5.1
 
 ### Patch Changes
