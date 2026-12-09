@@ -109,16 +109,16 @@ plugin's Switch gets the other camera with no new prompt, as the two fake camera
 computer. WebKit keeps each Allow for the page instead
 ([`UserMediaPermissionRequestManagerProxy`][wk-gum], as of commit `8791922`): a later camera
 request from the same frame and site is granted with no prompt, whichever camera it asks for,
-unless the capture is muted. It forgets them when the page
-loads a new document, a reload or a link to another page, though not SvelteKit's in-app navigation
+unless the capture is muted. WebKit forgets those grants when the page loads a new document, a
+reload or a link to another page, though not SvelteKit's in-app navigation
 ([`WebPageProxy::didChangeMainDocument`][wk-reset]); when the person stops the capture from the
 browser; and once the camera has been off for 10 minutes ([`watchdogTimerFired`][wk-watchdog],
 `InactiveMediaCaptureStreamRepromptIntervalInMinutes`). A request without a tap waits less: on an
 iPhone it asks again once the camera has been off for a minute
 ([`WebPreferencesDefaultValues`][wk-gesture]). The Switch stops the old camera and asks for the
 new one at once, well within both, so in Safari it switches with no new prompt. Whether Safari's
-own per-site setting (Settings → Apps → Safari → Camera) adds anything on top isn't in WebKit's code,
-which is why both cells stay 📚 until a phone shows them.
+own per-site setting (Settings → Apps → Safari → Camera) adds anything on top isn't in WebKit's
+code, which is why both cells stay 📚 until a phone shows them.
 
 `examples/minimal/e2e/camera-permission.test.ts` checks that the answer is remembered: it
 closes Chromium and launches it again on the same profile, as a person quits and reopens the
