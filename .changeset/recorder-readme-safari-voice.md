@@ -2,4 +2,4 @@
 '@xcwds/plugin-recorder': patch
 ---
 
-README: Safari takes only `echoCancellation` (by WebKit's code): `false` turns all of Apple's voice processing off there, and `noiseSuppression` or `autoGainControl` alone changes nothing.
+README: Safari takes only `echoCancellation` (by WebKit's code): `false` turns Apple's echo cancellation and gain control off together there, and `noiseSuppression` or `autoGainControl` alone changes nothing.
