@@ -94,7 +94,9 @@ A chunk is saved every 3 seconds (`timeslice`), so a crash loses at most the las
   background where it can't.
 - **Voice processing.** The browser's echo cancellation, noise suppression and automatic gain stay
   on by default, which suits voice notes. The options `echoCancellation`, `noiseSuppression` and
-  `autoGainControl` can turn them off; they're constraints the browser may ignore. The phone's own
+  `autoGainControl` can turn them off; they're constraints the browser may ignore. Safari takes
+  only `echoCancellation`, and `false` there turns all of Apple's voice processing off, so
+  `noiseSuppression: false` or `autoGainControl: false` alone changes nothing in Safari. The phone's own
   audio processing and its microphone indicator are out of the app's hands.
 
 Everything reaches browser APIs only when a function runs, never at import time, and makes no
