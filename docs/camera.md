@@ -43,17 +43,17 @@ video, no Web Share with files means Save.
 
 ### Microphone and recording
 
-| Feature                                                              | Chrome, Android                       | Firefox, Android               | Safari, iOS (browser · Home Screen app)                                                                                    | Chrome, computer                                          | Firefox, computer                                |
-| -------------------------------------------------------------------- | ------------------------------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------ |
-| [`getUserMedia`][gum] audio                                          | 📚 yes                                | 📚 yes                         | 📚 yes · 📱 check (may ask on every launch)                                                                                | ✅ yes (Chromium 159, Linux)                              | ✅ yes (Firefox 160, Linux)                      |
-| `echoCancellation`, `noiseSuppression`, `autoGainControl` turned off | 📚 yes                                | 📚 yes                         | 📱 check                                                                                                                   | ✅ yes, all three (Chromium 159)                          | ✅ yes, all three (Firefox 160)                  |
-| [`MediaRecorder`][mr] [types][mr-type]: WebM/Opus · Ogg/Opus · MP4   | 📚 yes · no · yes since Chrome 126    | 📚 yes · yes · no              | 📚 yes since iOS 18.4 ([WebKit][wk-184]) · no · yes (AAC)                                                                  | ✅ yes · no · yes, Opus in MP4 (Chromium 159)             | ✅ yes · yes · no (Firefox 160)                  |
-| Chunks every `timeslice`, joined into one file that plays            | 📚 yes                                | 📚 yes                         | 📱 check (MP4 chunks are only playable joined)                                                                             | ✅ yes (Chromium 159)                                     | ✅ yes (Firefox 160)                             |
-| `<audio>` [plays][cpt] WebM/Opus · Ogg/Opus · MP4 AAC                | 📚 yes · yes · yes                    | 📚 yes · yes · yes             | 📚 yes since iOS 17.4 ([Safari 17.4][s-174], [WebKit 238546][wk-webm]) · yes since iOS 18.4 ([WebKit][wk-184]) · yes       | ✅ yes · yes · yes (Chromium 159)                         | ✅ yes · yes · yes (Firefox 160)                 |
-| The microphone when the page is hidden or the phone locks            | 📱 check (reported to keep recording) | 📱 check                       | 📱 check (reported to stop: the plugin saves and says so)                                                                  | ✅ keeps recording in a hidden tab (Chromium 159)         | ✅ keeps recording in a hidden tab (Firefox 160) |
-| [Screen Wake Lock][wake]                                             | 📚 yes                                | 📚 yes since Firefox 126       | 📚 yes since iOS 16.4 · 📚 yes since iOS 18.4; before, not in Home Screen apps ([BCD][bcd-wake], [WebKit 254545][wk-wake]) | ✅ yes (Chromium 159)                                     | ✅ yes (Firefox 160), 📚 since Firefox 126       |
-| [Web Locks][locks] (`navigator.locks`)                               | 📚 yes                                | 📚 yes                         | 📚 yes since Safari 15.4                                                                                                   | ✅ yes (Chromium 159)                                     | ✅ yes (Firefox 160)                             |
-| [Web Share][share] with audio files                                  | 📚 yes                                | 📚 no files ([BCD][bcd-share]) | 📚 yes                                                                                                                     | 📚 as for photos; ✅ no Web Share on Linux (Chromium 159) | ✅ no Web Share on Linux (Firefox 160)           |
+| Feature                                                              | Chrome, Android                       | Firefox, Android               | Safari, iOS (browser · Home Screen app)                                                                                                              | Chrome, computer                                          | Firefox, computer                                |
+| -------------------------------------------------------------------- | ------------------------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------ |
+| [`getUserMedia`][gum] audio                                          | 📚 yes                                | 📚 yes                         | 📚 yes · 📱 check (may ask on every launch)                                                                                                          | ✅ yes (Chromium 159, Linux)                              | ✅ yes (Firefox 160, Linux)                      |
+| `echoCancellation`, `noiseSuppression`, `autoGainControl` turned off | 📚 yes                                | 📚 yes                         | 📚 `echoCancellation` only, and `false` turns Apple's echo cancellation and gain control off together; the other two are ignored ([WebKit][wk-vpio]) | ✅ yes, all three (Chromium 159)                          | ✅ yes, all three (Firefox 160)                  |
+| [`MediaRecorder`][mr] [types][mr-type]: WebM/Opus · Ogg/Opus · MP4   | 📚 yes · no · yes since Chrome 126    | 📚 yes · yes · no              | 📚 yes since iOS 18.4 ([WebKit][wk-184]) · no · yes (AAC)                                                                                            | ✅ yes · no · yes, Opus in MP4 (Chromium 159)             | ✅ yes · yes · no (Firefox 160)                  |
+| Chunks every `timeslice`, joined into one file that plays            | 📚 yes                                | 📚 yes                         | 📱 check (MP4 chunks are only playable joined)                                                                                                       | ✅ yes (Chromium 159)                                     | ✅ yes (Firefox 160)                             |
+| `<audio>` [plays][cpt] WebM/Opus · Ogg/Opus · MP4 AAC                | 📚 yes · yes · yes                    | 📚 yes · yes · yes             | 📚 yes since iOS 17.4 ([Safari 17.4][s-174], [WebKit 238546][wk-webm]) · yes since iOS 18.4 ([WebKit][wk-184]) · yes                                 | ✅ yes · yes · yes (Chromium 159)                         | ✅ yes · yes · yes (Firefox 160)                 |
+| The microphone when the page is hidden or the phone locks            | 📱 check (reported to keep recording) | 📱 check                       | 📱 check (reported to stop: the plugin saves and says so)                                                                                            | ✅ keeps recording in a hidden tab (Chromium 159)         | ✅ keeps recording in a hidden tab (Firefox 160) |
+| [Screen Wake Lock][wake]                                             | 📚 yes                                | 📚 yes since Firefox 126       | 📚 yes since iOS 16.4 · 📚 yes since iOS 18.4; before, not in Home Screen apps ([BCD][bcd-wake], [WebKit 254545][wk-wake])                           | ✅ yes (Chromium 159)                                     | ✅ yes (Firefox 160), 📚 since Firefox 126       |
+| [Web Locks][locks] (`navigator.locks`)                               | 📚 yes                                | 📚 yes                         | 📚 yes since Safari 15.4                                                                                                                             | ✅ yes (Chromium 159)                                     | ✅ yes (Firefox 160)                             |
+| [Web Share][share] with audio files                                  | 📚 yes                                | 📚 no files ([BCD][bcd-share]) | 📚 yes                                                                                                                                               | 📚 as for photos; ✅ no Web Share on Linux (Chromium 159) | ✅ no Web Share on Linux (Firefox 160)           |
 
 The recorder checks these at run time too: it takes the first type `MediaRecorder` accepts (WebM,
 then Ogg, then MP4) and saves the type it got with each recording, a recording that stops on its
@@ -203,6 +203,20 @@ when it supports any of the locked, single-shot or continuous modes. The camera 
 these from `getCapabilities()` at run time, so a 0.5× minimum needs nothing of it: the slider
 goes from the camera's minimum to its maximum.
 
+Safari's voice processing cell is 📚 from WebKit's microphone code, as of commit `8791922`. Its
+[`MediaTrackSupportedConstraints`][wk-idl] (the same at `3e24eb6` and `8791922`) has
+`echoCancellation` but neither `noiseSuppression` nor `autoGainControl`, and the microphone's
+[`settings()`][wk-vpio] report only that one of the three, so Safari ignores the other two. On iOS
+every microphone track shares one capture unit, and [`createAudioUnit`][wk-vpio-unit] makes it
+Apple's voice-processing unit (`VoiceProcessingIO`) when echo cancellation is on and a plain one
+(`RemoteIO`) when it's off. WebKit sets no gain or noise property on it (only how much other audio
+is ducked); the gain control is the voice-processing unit's own (Apple's
+`kAUVoiceIOProperty_VoiceProcessingEnableAGC`, on by default), so `echoCancellation: false` turns
+the echo cancellation and the gain control off together, and `noiseSuppression: false` or
+`autoGainControl: false` on its own changes nothing. A track that starts later sets the shared
+unit for every track ([`echoCancellationChanged`][wk-vpio-changed] updates the others' settings),
+which doesn't matter to the recorder: it opens one track at a time.
+
 ### Still to check on devices
 
 Every 📱 cell, and the 📚 ones for the phones, need a real device. The ones that change what the
@@ -222,8 +236,9 @@ plugins do come first:
    reopened; the largest stream with and without `ideal` constraints; and that the camera plugin's
    Switch changes camera with no new prompt in Chrome and Safari (📚).
 4. Safari on iOS: whether the WebM it records (📚 since iOS 18.4, which the recorder picks there
-   ahead of MP4) joins from chunks into a file that plays, the voice processing switches, and the
-   microphone in the background (with a Home Screen app too).
+   ahead of MP4) joins from chunks into a file that plays, that `echoCancellation: false` turns the
+   voice processing off as WebKit's code says (📚), and the microphone in the background (with a
+   Home Screen app too).
 
 ## What the page can't control
 
@@ -314,3 +329,6 @@ WebKit, so it behaves like Safari.
 [wk-reset]: https://github.com/WebKit/WebKit/blob/879192258084fd4740cb73a7c1551e1868b4bb2d/Source/WebKit/UIProcess/WebPageProxy.cpp#L11829
 [wk-watchdog]: https://github.com/WebKit/WebKit/blob/879192258084fd4740cb73a7c1551e1868b4bb2d/Source/WebKit/UIProcess/UserMediaPermissionRequestManagerProxy.cpp#L1372
 [wk-gesture]: https://github.com/WebKit/WebKit/blob/879192258084fd4740cb73a7c1551e1868b4bb2d/Source/WebKit/Shared/WebPreferencesDefaultValues.cpp#L142
+[wk-vpio]: https://github.com/WebKit/WebKit/blob/879192258084fd4740cb73a7c1551e1868b4bb2d/Source/WebCore/platform/mediastream/cocoa/CoreAudioCaptureSource.cpp#L293
+[wk-vpio-unit]: https://github.com/WebKit/WebKit/blob/879192258084fd4740cb73a7c1551e1868b4bb2d/Source/WebCore/platform/mediastream/cocoa/CoreAudioCaptureUnit.cpp#L75
+[wk-vpio-changed]: https://github.com/WebKit/WebKit/blob/879192258084fd4740cb73a7c1551e1868b4bb2d/Source/WebCore/platform/mediastream/cocoa/CoreAudioCaptureSource.cpp#L421
