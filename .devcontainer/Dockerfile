@@ -1,5 +1,5 @@
 # Keep the Node version in step with .tool-versions (Renovate updates both).
-FROM node:26.14.0-bookworm
+FROM node:26.15.0-bookworm
 
 # sudo lets `playwright install --with-deps` add Chromium's system libraries as the node user.
 RUN apt-get update \
