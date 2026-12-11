@@ -100,20 +100,6 @@ So the camera plugin's Switch asks again unless the box was ticked, and so does 
 camera. Whether Gecko itself holds on to a grant for a page that already has the camera open isn't
 in this code, so the switch keeps its 📱 until a phone with two cameras shows it.
 
-Firefox for Android's `ImageCapture` cell is 📚 from Gecko, as of commit `3b9fb2f`, which is the
-same code on a phone as on a computer. `dom.imagecapture.enabled` is `false` in
-[`StaticPrefList.yaml`][ff-ic-pref], and neither GeckoView's prefs nor `all.js` turn it on, so
-`ImageCapture` isn't there unless someone sets the pref. Set, it exposes the draft
-[`ImageCapture.webidl`][ff-ic-idl] that `examples/minimal/e2e-firefox/image-capture.test.ts` checks
-on a computer: `takePhoto()` returns nothing and there's no `grabFrame` or `getPhotoCapabilities`.
-Every camera, on Android too, is a `MediaEngineRemoteVideoSource`
-([`MediaEngineWebRTC::CreateSource`][ff-ic-source]), which keeps the base class's `TakePhoto`
-that answers "not implemented" ([`MediaEngineSource`][ff-ic-base]). So
-[`ImageCapture::TakePhoto`][ff-ic-take] always falls back to a [`CaptureTask`][ff-ic-task]: the
-next frame of the stream, at the stream's size, encoded as JPEG and sent in a `photo` event. No
-larger still comes from the phone's camera, and the camera plugin, which gets no Blob back from
-`takePhoto()`, takes the viewfinder's frame instead, as it does on a computer.
-
 The Chrome for Android and Safari switch cells are 📚 from the browsers' own code. Chrome, on
 Android as on a computer, checks a camera request against the site's camera permission
 ([`MediaStreamDevicesController`][cr-mdc], as of Chromium commit `5fefb86`), a setting per site
@@ -216,6 +202,20 @@ Chrome's pan-tilt-zoom. A camera reports `torch` when it has a light, and `white
 when it supports any of the locked, single-shot or continuous modes. The camera plugin reads
 these from `getCapabilities()` at run time, so a 0.5× minimum needs nothing of it: the slider
 goes from the camera's minimum to its maximum.
+
+Firefox for Android's `ImageCapture` cell is 📚 from Gecko, as of commit `3b9fb2f`, which is the
+same code on a phone as on a computer. `dom.imagecapture.enabled` is `false` in
+[`StaticPrefList.yaml`][ff-ic-pref], and neither GeckoView's prefs nor `all.js` turn it on, so
+`ImageCapture` isn't there unless someone sets the pref. Set, it exposes the draft
+[`ImageCapture.webidl`][ff-ic-idl] that `examples/minimal/e2e-firefox/image-capture.test.ts` checks
+on a computer: `takePhoto()` returns nothing and there's no `grabFrame` or `getPhotoCapabilities`.
+Every camera, on Android too, is a `MediaEngineRemoteVideoSource`
+([`MediaEngineWebRTC::CreateSource`][ff-ic-source]), which keeps the base class's `TakePhoto`
+that answers "not implemented" ([`MediaEngineSource`][ff-ic-base]). So
+[`ImageCapture::TakePhoto`][ff-ic-take] always falls back to a [`CaptureTask`][ff-ic-task]: the
+next frame of the stream, at the stream's size, encoded as JPEG and sent in a `photo` event. No
+larger still comes from the phone's camera, and the camera plugin, which gets no Blob back from
+`takePhoto()`, takes the viewfinder's frame instead, as it does on a computer.
 
 Safari's voice processing cell is 📚 from WebKit's microphone code, as of commit `8791922`. Its
 [`MediaTrackSupportedConstraints`][wk-idl] (the same at `3e24eb6` and `8791922`) has
