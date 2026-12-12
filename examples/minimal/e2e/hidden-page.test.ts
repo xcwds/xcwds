@@ -58,7 +58,9 @@ class Cdp {
 		const ws = new WebSocket(endpoint);
 		await new Promise((done, fail) => {
 			ws.addEventListener('open', done, { once: true });
-			ws.addEventListener('error', () => fail(new Error(`Can't reach ${endpoint}`)), { once: true });
+			ws.addEventListener('error', () => fail(new Error(`Can't reach ${endpoint}`)), {
+				once: true
+			});
 		});
 		return new Cdp(ws);
 	}
