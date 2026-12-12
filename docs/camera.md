@@ -179,8 +179,9 @@ link as a person would. Playwright keeps every page it opens itself visible: in 
 on focus emulation for each page it attaches to, which keeps `document.visibilityState` at
 `visible` behind another tab, and another debugging session can't turn it off; a Firefox page from
 `context.newPage()` gets a window of its own. So `examples/minimal/e2e/hidden-page.test.ts`
-starts Chromium itself and attaches with `connectOverCDP`'s `noDefaults`, which leaves the
-default context's pages alone, and `examples/minimal/e2e-firefox/hidden-page.test.ts` opens the
+starts Chromium itself and drives the page over the DevTools protocol directly, without
+Playwright attaching to it (`connectOverCDP`'s `noDefaults` stopped leaving focus emulation off
+in Playwright 1.66), and `examples/minimal/e2e-firefox/hidden-page.test.ts` opens the
 other tab from a link in Firefox. Both show the camera in a `<video>` and record the microphone in
 250 ms chunks: while the page is hidden, chunks keep coming and both tracks stay live and unmuted,
 and once the other tab closes the page is visible again with no `mute` or `ended` on either track.
