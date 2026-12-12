@@ -1,11 +1,11 @@
 // The hidden-page rows of docs/camera.md (#143) for Chromium on a computer: the camera and the
 // microphone while another tab of the same window is in front, and once the page is back.
-// A browser Playwright launches keeps every page `visible`, because it turns on focus emulation
-// for each page it attaches to, and another debugging session can't turn that off. So this test
-// starts Chromium itself and attaches with `noDefaults`, which leaves the default context's pages
-// alone; the other tab is opened from a link, as a person would, and goes to the front of the
-// same window.
-import { expect, test, chromium, type Browser } from '@playwright/test';
+// Playwright keeps every page it attaches to `visible`, because it turns on focus emulation for
+// it, and another debugging session can't turn that off (since Playwright 1.66 even with
+// `connectOverCDP`'s `noDefaults`). So this test starts Chromium itself and drives the page over
+// the DevTools protocol directly, without Playwright attaching to it; the other tab is opened by
+// clicking a link, as a person would, and goes to the front of the same window.
+import { expect, test, chromium } from '@playwright/test';
 import { serveStatic, type StaticServer } from '@xcwds/testing/playwright';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -18,14 +18,14 @@ const build = fileURLToPath(new URL('../build', import.meta.url));
 let server: StaticServer;
 let profile: string;
 let chrome: ChildProcess | undefined;
-let browser: Browser | undefined;
+let cdp: Cdp | undefined;
 
 test.beforeAll(async () => {
 	server = await serveStatic(build);
 	profile = await mkdtemp(join(tmpdir(), 'xcwds-hidden-page-'));
 });
 test.afterAll(async () => {
-	await browser?.close().catch(() => {});
+	cdp?.close();
 	// Chromium and its helper processes write the profile until they exit, so it goes after them.
 	if (chrome && chrome.exitCode === null && chrome.signalCode === null) {
 		const exited = new Promise((done) => chrome!.once('exit', done));
@@ -36,8 +36,105 @@ test.afterAll(async () => {
 	await rm(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
+/** A bare DevTools protocol connection to the browser. */
+class Cdp {
+	#ws: WebSocket;
+	#id = 0;
+	#pending = new Map<number, { done: (v: unknown) => void; fail: (e: Error) => void }>();
+
+	private constructor(ws: WebSocket) {
+		this.#ws = ws;
+		ws.addEventListener('message', (event) => {
+			const message = JSON.parse(String(event.data));
+			const call = this.#pending.get(message.id);
+			if (!call) return;
+			this.#pending.delete(message.id);
+			if (message.error) call.fail(new Error(`${message.error.message} (${message.error.code})`));
+			else call.done(message.result);
+		});
+	}
+
+	static async open(endpoint: string): Promise<Cdp> {
+		const ws = new WebSocket(endpoint);
+		await new Promise((done, fail) => {
+			ws.addEventListener('open', done, { once: true });
+			ws.addEventListener('error', () => fail(new Error(`Can't reach ${endpoint}`)), {
+				once: true
+			});
+		});
+		return new Cdp(ws);
+	}
+
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
+	send(method: string, params: object = {}, sessionId?: string): Promise<any> {
+		const id = ++this.#id;
+		this.#ws.send(JSON.stringify({ id, method, params, sessionId }));
+		return new Promise((done, fail) => this.#pending.set(id, { done, fail }));
+	}
+
+	async pages(): Promise<string[]> {
+		const { targetInfos } = await this.send('Target.getTargets');
+		return targetInfos
+			.filter((t: { type: string }) => t.type === 'page')
+			.map((t: { targetId: string }) => t.targetId);
+	}
+
+	/** Attaches to a page target, for evaluating in it. */
+	async tab(targetId: string): Promise<Tab> {
+		const { sessionId } = await this.send('Target.attachToTarget', { targetId, flatten: true });
+		return new Tab(this, targetId, sessionId);
+	}
+
+	close() {
+		this.#ws.close();
+	}
+}
+
+class Tab {
+	constructor(
+		readonly cdp: Cdp,
+		readonly targetId: string,
+		readonly sessionId: string
+	) {}
+
+	/** Runs a self-contained function in the page and returns its JSON value. */
+	async evaluate<T, A = undefined>(fn: (arg: A) => T | Promise<T>, arg?: A): Promise<T> {
+		const { result, exceptionDetails } = await this.cdp.send(
+			'Runtime.evaluate',
+			{
+				expression: `(${fn})(${JSON.stringify(arg)})`,
+				awaitPromise: true,
+				returnByValue: true
+			},
+			this.sessionId
+		);
+		if (exceptionDetails) {
+			throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text);
+		}
+		return result.value as T;
+	}
+
+	async goto(url: string) {
+		await this.cdp.send('Page.navigate', { url }, this.sessionId);
+		await expect
+			.poll(() => this.evaluate(() => [location.href, document.readyState]))
+			.toEqual([url, 'complete']);
+	}
+
+	/** A real mouse click, which counts as the person's own gesture. */
+	async click(x: number, y: number) {
+		for (const type of ['mousePressed', 'mouseReleased']) {
+			await this.cdp.send(
+				'Input.dispatchMouseEvent',
+				{ type, x, y, button: 'left', clickCount: 1 },
+				this.sessionId
+			);
+		}
+	}
+}
+
 /** Chromium with the fake camera and microphone, answering their prompt with Allow. */
-async function launch(): Promise<Browser> {
+async function launch(): Promise<Cdp> {
 	chrome = spawn(
 		process.env.CHROMIUM_PATH || chromium.executablePath(),
 		[
@@ -63,13 +160,13 @@ async function launch(): Promise<Browser> {
 		});
 		chrome!.on('exit', (code) => fail(new Error(`Chromium exited (${code}):\n${output}`)));
 	});
-	return chromium.connectOverCDP(endpoint, { noDefaults: true });
+	return Cdp.open(endpoint);
 }
 
 test('Chromium keeps the camera and microphone going in a hidden tab, as docs/camera.md says', async () => {
-	browser = await launch();
-	const context = browser.contexts()[0];
-	const page = context.pages()[0] ?? (await context.newPage());
+	cdp = await launch();
+	const [first] = await cdp.pages();
+	const page = await cdp.tab(first);
 	await page.goto(server.url('/'));
 	expect(await page.evaluate(startWatch)).toBe('visible');
 	await expect.poll(() => page.evaluate(readWatch).then((w) => w.frames)).toBeGreaterThan(0);
@@ -82,17 +179,16 @@ test('Chromium keeps the camera and microphone going in a hidden tab, as docs/ca
 		link.style.cssText = 'position:fixed;top:0;left:0;z-index:2147483647;padding:1rem';
 		document.body.append(link);
 	}, server.url('/'));
-	const opened = context.waitForEvent('page');
-	await page.click('#other-tab');
-	const other = await opened;
-	await other.waitForLoadState();
+	await page.click(20, 20);
+	await expect.poll(async () => (await cdp!.pages()).length).toBe(2);
+	const other = (await cdp.pages()).find((id) => id !== first)!;
 	await expect.poll(() => page.evaluate(() => document.visibilityState)).toBe('hidden');
 
 	const hidden = await page.evaluate(readWatch);
 	const delivered = await page.evaluate(deliveredFrames);
 	// `null` means this Chromium has no `MediaStreamTrack.stats`, not that the camera stopped.
 	expect(delivered, 'MediaStreamTrack.stats.deliveredFrames').toEqual(expect.any(Number));
-	await page.waitForTimeout(2000);
+	await new Promise((done) => setTimeout(done, 2000));
 	const later = await page.evaluate(readWatch);
 	expect(later.visibility).toBe('hidden');
 	expect(later.tracks).toEqual(['audio live', 'video live']);
@@ -101,7 +197,7 @@ test('Chromium keeps the camera and microphone going in a hidden tab, as docs/ca
 	expect(later.frames - hidden.frames).toBeLessThanOrEqual(1);
 	expect(later.chunks - hidden.chunks).toBeGreaterThan(2);
 
-	await other.close();
+	await cdp.send('Target.closeTarget', { targetId: other });
 	await expect.poll(() => page.evaluate(() => document.visibilityState)).toBe('visible');
 	const back = await page.evaluate(readWatch);
 	expect(back.tracks).toEqual(['audio live', 'video live']);
