@@ -40,6 +40,19 @@ async function add(page: Page, name: string): Promise<string> {
 	return (await page.getByTestId('blocks-app').getAttribute('data-app-id'))!;
 }
 
+/** Adds the private Mood template and renames it "Mood log"; returns its id. */
+async function addMoodLog(page: Page): Promise<string> {
+	const id = await add(page, 'Mood');
+	await page.getByTestId('blocks-edit').click();
+	await expect(page).toHaveURL(url(`/my-apps/private-edit#${id}`));
+	const builder = page.getByTestId('builder');
+	await builder.getByLabel('Name').fill('Mood log');
+	await builder.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL(url(`/my-apps/private#${id}`));
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Mood log$/);
+	return id;
+}
+
 test('a counter from a template counts, keeps its count, and joins the tools', async ({ page }) => {
 	await gotoHydrated(page, url('/utils'));
 	await page.getByTestId('your-apps-link').click();
@@ -256,8 +269,10 @@ test("an app that isn't here says so; deleting one from the list can be undone",
 test('a private app waits behind the passcode lock, sealed by the vault (#265)', async ({
 	page
 }) => {
-	const id = await add(page, 'Mood');
-	await add(page, 'Mood');
+	// Named with a space, which base64 ciphertext can't hold, so a random run of it can't look
+	// like a leak (#371).
+	const id = await addMoodLog(page);
+	await addMoodLog(page);
 	await gotoHydrated(page, url('/settings'));
 	const lock = page.getByTestId('passcode-lock');
 	await lock.getByRole('button', { name: 'Set a passcode' }).click();
@@ -268,7 +283,9 @@ test('a private app waits behind the passcode lock, sealed by the vault (#265)',
 
 	// Links only: every page load starts locked. Sealed, the apps are only a number, in Utils and
 	// in Your apps, and nothing of them is stored readable.
-	expect(await stored(page)).not.toContain('Mood');
+	const sealed = await stored(page);
+	expect(sealed).not.toContain('Mood log');
+	expect(sealed).not.toContain('Check-ins');
 	await page.getByRole('link', { name: /Utils/ }).first().click();
 	await expect(page.getByRole('link', { name: /Private apps/ })).toContainText(
 		'2 private apps, locked'
@@ -285,16 +302,19 @@ test('a private app waits behind the passcode lock, sealed by the vault (#265)',
 	// Back to Your apps, which lists them now.
 	await expect(page).toHaveURL(url('/my-apps'));
 	await expect(page.getByTestId('your-apps-locked')).toHaveCount(0);
-	await page.getByRole('link', { name: /Mood/ }).first().click();
+	await page
+		.getByRole('link', { name: /Mood log/ })
+		.first()
+		.click();
 	await expect(page).toHaveURL(/\/my-apps\/private#/);
-	await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Mood$/);
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Mood log$/);
 
 	// A link to one on the normal page (a reload starts locked) asks for the passcode too.
 	await gotoHydrated(page, url(`/my-apps/app#${id}`));
 	await expect(page).toHaveURL(/\/unlock$/);
 	await unlock(page);
 	await expect(page).toHaveURL(url(`/my-apps/private#${id}`));
-	await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Mood$/);
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Mood log$/);
 });
 
 test('an app built from all four blocks works, and edits keep or drop its data as they say', async ({
