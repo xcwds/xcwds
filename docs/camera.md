@@ -242,8 +242,7 @@ macOS and Linux nothing tells the system about the target: an installed app gets
 and protocol handlers, a shortcut menu, a run-at-login entry and an uninstall entry, but no
 share target ([`OsIntegrationManager`][cr-os]), so the system's share menu never lists it. That
 matches the [ChromeStatus][wst] entry, whose platform note names only ChromeOS, and corrects this
-cell's earlier "since Chrome 89" for every computer. A photo or recording reaches an app on a
-computer by picking or dropping a file, not by sharing it.
+cell's earlier "since Chrome 89", which holds for ChromeOS but not for Windows, macOS or Linux.
 
 ### Still to check on devices
 
