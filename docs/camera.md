@@ -271,11 +271,10 @@ unless the media session is interrupted, as by a call). A muted source stops cap
 so `ended` never fires. The camera plugin doesn't depend on that: it turns the camera off itself
 when the page is hidden and on again when it's shown. The recorder does: it stops and saves when
 the track ends, so in Safari a take goes on while the page is hidden, with nothing captured for
-that stretch, and picks up again when the page is shown, without the notice its README promises.
-A recorder that is still running writes silence for a muted track's samples
-([`MediaRecorderPrivateAVFImpl`][wk-hide-rec]), but a muted microphone sends none. A lock hides
-the page too, so it should act the same; whether iOS also interrupts the media session then, or
-suspends the app, isn't in WebKit's code, which is why the lock stays 📱.
+that stretch, and picks up again when the page is shown, without the notice its README promises
+([#379](https://github.com/xcwds/xcwds/issues/379)). A lock hides the page too, so it should act
+the same; whether iOS also interrupts the media session then, or suspends the app, isn't in
+WebKit's code, which is why the lock stays 📱.
 
 ### Still to check on devices
 
@@ -292,7 +291,8 @@ plugins do come first:
    this site" wasn't ticked (📚).
 3. Every phone: what happens to the stream when the page is hidden, the phone locks, and the app is
    reopened (📚 in Safari: muted while hidden, unmuted when shown); the largest stream with
-   `ideal` constraints, and that it's 640 × 480 without them (📚); and that the camera plugin's Switch changes camera with no new prompt in Chrome and Safari (📚).
+   `ideal` constraints, and that it's 640 × 480 without them (📚); and that the camera plugin's
+   Switch changes camera with no new prompt in Chrome and Safari (📚).
 4. Safari on iOS: whether the WebM it records (📚 since iOS 18.4, which the recorder picks there
    ahead of MP4) joins from chunks into a file that plays, that `echoCancellation: false` turns the
    voice processing off as WebKit's code says (📚), and the microphone in the background (📚
@@ -412,4 +412,3 @@ WebKit, so it behaves like Safari.
 [wk-hide-change]: https://github.com/WebKit/WebKit/blob/879192258084fd4740cb73a7c1551e1868b4bb2d/Source/WebCore/dom/Document.cpp#L2560-L2567
 [wk-hide-prefs]: https://github.com/WebKit/WebKit/blob/879192258084fd4740cb73a7c1551e1868b4bb2d/Source/WTF/Scripts/Preferences/UnifiedWebPreferences.yaml#L3463-L3480
 [wk-hide-mute]: https://github.com/WebKit/WebKit/blob/879192258084fd4740cb73a7c1551e1868b4bb2d/Source/WebCore/platform/mediastream/RealtimeMediaSource.cpp#L212-L231
-[wk-hide-rec]: https://github.com/WebKit/WebKit/blob/879192258084fd4740cb73a7c1551e1868b4bb2d/Source/WebCore/platform/mediarecorder/MediaRecorderPrivateAVFImpl.cpp#L170-L179
