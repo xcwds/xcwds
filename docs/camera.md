@@ -50,7 +50,7 @@ video, no Web Share with files means Save.
 | [`MediaRecorder`][mr] [types][mr-type]: WebM/Opus · Ogg/Opus · MP4   | 📚 yes · no · yes since Chrome 126    | 📚 yes · yes · no              | 📚 yes since iOS 18.4 ([WebKit][wk-184]) · no · yes (AAC)                                                                                            | ✅ yes · no · yes, Opus in MP4 (Chromium 159)             | ✅ yes · yes · no (Firefox 160)                  |
 | Chunks every `timeslice`, joined into one file that plays            | 📚 yes                                | 📚 yes                         | 📱 check (MP4 chunks are only playable joined)                                                                                                       | ✅ yes (Chromium 159)                                     | ✅ yes (Firefox 160)                             |
 | `<audio>` [plays][cpt] WebM/Opus · Ogg/Opus · MP4 AAC                | 📚 yes · yes · yes                    | 📚 yes · yes · yes             | 📚 yes since iOS 17.4 ([Safari 17.4][s-174], [WebKit 238546][wk-webm]) · yes since iOS 18.4 ([WebKit][wk-184]) · yes                                 | ✅ yes · yes · yes (Chromium 159)                         | ✅ yes · yes · yes (Firefox 160)                 |
-| The microphone when the page is hidden or the phone locks            | 📱 check (reported to keep recording) | 📱 check                       | 📚 muted while hidden, not ended: the take keeps going with nothing recorded until the page is shown ([WebKit][wk-hide]); 📱 check the lock          | ✅ keeps recording in a hidden tab (Chromium 159)         | ✅ keeps recording in a hidden tab (Firefox 160) |
+| The microphone when the page is hidden or the phone locks            | 📱 check (reported to keep recording) | 📱 check                       | 📚 muted while hidden, not ended ([WebKit][wk-hide]): the recorder stops and saves the take on the mute; 📱 check the lock                           | ✅ keeps recording in a hidden tab (Chromium 159)         | ✅ keeps recording in a hidden tab (Firefox 160) |
 | [Screen Wake Lock][wake]                                             | 📚 yes                                | 📚 yes since Firefox 126       | 📚 yes since iOS 16.4 · 📚 yes since iOS 18.4; before, not in Home Screen apps ([BCD][bcd-wake], [WebKit 254545][wk-wake])                           | ✅ yes (Chromium 159)                                     | ✅ yes (Firefox 160), 📚 since Firefox 126       |
 | [Web Locks][locks] (`navigator.locks`)                               | 📚 yes                                | 📚 yes                         | 📚 yes since Safari 15.4                                                                                                                             | ✅ yes (Chromium 159)                                     | ✅ yes (Firefox 160)                             |
 | [Web Share][share] with audio files                                  | 📚 yes                                | 📚 no files ([BCD][bcd-share]) | 📚 yes                                                                                                                                               | 📚 as for photos; ✅ no Web Share on Linux (Chromium 159) | ✅ no Web Share on Linux (Firefox 160)           |
@@ -269,11 +269,11 @@ document mutes each camera and microphone source while it's hidden and unmutes i
 unless the media session is interrupted, as by a call). A muted source stops capturing
 ([`RealtimeMediaSource::setMuted`][wk-hide-mute]), and the track fires `mute` but stays `live`,
 so `ended` never fires. The camera plugin doesn't depend on that: it turns the camera off itself
-when the page is hidden and on again when it's shown. The recorder does: it stops and saves when
-the track ends, so in Safari a take goes on while the page is hidden, with nothing captured for
-that stretch, and picks up again when the page is shown, without the notice its README promises
-([#379](https://github.com/xcwds/xcwds/issues/379)). A lock hides the page too, so it should act
-the same; whether iOS also interrupts the media session then, or suspends the app, isn't in
+when the page is hidden and on again when it's shown. The recorder treats a mute like the track
+ending ([#379](https://github.com/xcwds/xcwds/issues/379)): it stops, saves what was recorded and
+says in `notice` that the browser turns the microphone off in the background, rather than going on
+with nothing captured until the page is shown. A lock hides the page too, so it should act the
+same; whether iOS also interrupts the media session then, or suspends the app, isn't in
 WebKit's code, which is why the lock stays 📱.
 
 ### Still to check on devices

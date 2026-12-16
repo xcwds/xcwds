@@ -89,9 +89,11 @@ A chunk is saved every 3 seconds (`timeslice`), so a crash loses at most the las
   it. What each browser records and plays back is in
   [Camera support](../../docs/camera.md#microphone-and-recording).
 - **Backgrounding.** Mobile browsers may turn the microphone off while the app is in the
-  background (iOS does). When the microphone's track ends or the recorder fails mid-recording, it
-  stops, saves what was recorded and says why in `notice`. It never claims to record in the
-  background where it can't.
+  background (iOS does). When the microphone's track ends or is muted, or the recorder fails
+  mid-recording, it stops, saves what was recorded and says why in `notice`. Safari on iOS mutes
+  the microphone while the page is hidden instead of ending it, so there a take stops and is saved
+  when the app goes to the background. A take paused through a mute stays paused, and Resume saves
+  it instead of recording silence. It never claims to record in the background where it can't.
 - **Voice processing.** The browser's echo cancellation, noise suppression and automatic gain stay
   on by default, which suits voice notes. The options `echoCancellation`, `noiseSuppression` and
   `autoGainControl` can turn them off; they're constraints the browser may ignore. Safari takes
