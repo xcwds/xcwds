@@ -14,9 +14,16 @@ const TYPE = 'audio/webm;codecs=opus';
 
 class FakeTrack {
 	stopped = false;
+	muted = false;
 	onended: (() => void) | null = null;
+	onmute: (() => void) | null = null;
 	stop() {
 		this.stopped = true;
+	}
+	/** As Safari does when the page is hidden: the track stays live but captures nothing. */
+	mute() {
+		this.muted = true;
+		this.onmute?.();
 	}
 }
 
@@ -213,6 +220,60 @@ describe('the recorder', () => {
 			await settle();
 			expect(s.recorder.notice).toBe(MESSAGES.background);
 			expect(await s.recordings.list()).toHaveLength(1);
+		});
+
+		it('treats a mute as the microphone going away (Safari mutes a hidden page)', async () => {
+			const s = setup();
+			await s.recorder.start();
+			s.media().say('on the way');
+			s.hide();
+			s.stream.track.mute();
+			await settle();
+			await settle();
+			expect(s.recorder.state).toBe('idle');
+			expect(s.recorder.notice).toBe(MESSAGES.background);
+			expect(s.stream.track.stopped).toBe(true);
+			expect(await text((await s.recordings.get((await s.recordings.list())[0]!.id))!.blob)).toBe(
+				'on the way'
+			);
+		});
+
+		it('says the microphone was turned off when muted with the page shown', async () => {
+			const s = setup();
+			await s.recorder.start();
+			s.media().say('hold on');
+			s.stream.track.mute();
+			await settle();
+			await settle();
+			expect(s.recorder.notice).toBe(MESSAGES.ended);
+			expect(await s.recordings.list()).toHaveLength(1);
+		});
+
+		it('keeps a paused take through a mute, and saves it instead of resuming into silence', async () => {
+			const s = setup();
+			await s.recorder.start();
+			s.media().say('first half');
+			s.recorder.pause();
+			s.stream.track.mute();
+			await settle();
+			expect(s.recorder.state).toBe('paused');
+			expect(s.recorder.notice).toBe('');
+			s.recorder.resume();
+			await settle();
+			await settle();
+			expect(s.recorder.state).toBe('idle');
+			expect(s.recorder.notice).toBe(MESSAGES.ended);
+			expect(await s.recordings.list()).toHaveLength(1);
+		});
+
+		it('resumes a paused take once the microphone is unmuted', async () => {
+			const s = setup();
+			await s.recorder.start();
+			s.recorder.pause();
+			s.stream.track.mute();
+			s.stream.track.muted = false;
+			s.recorder.resume();
+			expect(s.recorder.state).toBe('recording');
 		});
 
 		it('saves what was recorded when the recorder fails', async () => {

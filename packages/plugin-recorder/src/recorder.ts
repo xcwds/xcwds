@@ -6,8 +6,10 @@
  * browser by default), so tests can stand one in.
  *
  * Mobile browsers may cut the microphone off while the app is in the background (iOS does). When
- * the track ends or the recorder fails mid-recording, it stops cleanly, keeps what was recorded and
- * says why in `notice`: it never claims to record in the background where it can't.
+ * the track ends or is muted, or the recorder fails mid-recording, it stops cleanly, keeps what was
+ * recorded and says why in `notice`: it never claims to record in the background where it can't.
+ * Safari mutes the microphone while the page is hidden rather than ending it (#379), and a muted
+ * track records silence, so a mute counts as the microphone going away.
  */
 import { pickFormat } from './format.js';
 import type { FinishResult, Recordings, Take } from './recordings.js';
@@ -199,6 +201,7 @@ export function createRecorder(
 	function release() {
 		for (const track of stream?.getTracks() ?? []) {
 			track.onended = null;
+			track.onmute = null;
 			track.stop();
 		}
 		stream = null;
@@ -343,7 +346,13 @@ export function createRecorder(
 				if (event.data && event.data.size > 0) void t.append(event.data, elapsed());
 			};
 			r.onerror = () => interrupted(MESSAGES.broke);
-			for (const track of got.getAudioTracks()) track.onended = () => interrupted(MESSAGES.ended);
+			for (const track of got.getAudioTracks()) {
+				track.onended = () => interrupted(MESSAGES.ended);
+				// Paused, nothing is lost; `resume` checks again.
+				track.onmute = () => {
+					if (state === 'recording') interrupted(MESSAGES.ended);
+				};
+			}
 			if (api.AudioContext) {
 				try {
 					audio = new api.AudioContext();
@@ -385,6 +394,11 @@ export function createRecorder(
 		},
 		resume() {
 			if (state !== 'paused' || !recorder) return;
+			// Muted while paused (hidden, in Safari): resuming would record silence.
+			if (stream?.getAudioTracks().some((track) => track.muted)) {
+				interrupted(MESSAGES.ended);
+				return;
+			}
 			try {
 				recorder.resume();
 			} catch {
