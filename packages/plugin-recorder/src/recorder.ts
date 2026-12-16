@@ -380,6 +380,8 @@ export function createRecorder(
 				return state;
 			}
 			set('recording');
+			// Muted already (hidden as the prompt resolved, or by the system): no `mute` will come.
+			if (got.getAudioTracks().some((track) => track.muted)) interrupted(MESSAGES.ended);
 			return state;
 		},
 		pause() {

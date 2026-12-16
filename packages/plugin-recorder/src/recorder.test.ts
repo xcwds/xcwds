@@ -276,6 +276,18 @@ describe('the recorder', () => {
 			expect(s.recorder.state).toBe('recording');
 		});
 
+		it('stops at once when the microphone is muted as it starts', async () => {
+			const s = setup();
+			s.stream.track.muted = true;
+			s.hide();
+			await s.recorder.start();
+			await settle();
+			await settle();
+			expect(s.recorder.state).toBe('idle');
+			expect(s.recorder.notice).toBe(MESSAGES.background);
+			expect(s.stream.track.stopped).toBe(true);
+		});
+
 		it('saves what was recorded when the recorder fails', async () => {
 			const s = setup();
 			await s.recorder.start();
