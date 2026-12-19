@@ -9,7 +9,10 @@
  * the track ends or is muted, or the recorder fails mid-recording, it stops cleanly, keeps what was
  * recorded and says why in `notice`: it never claims to record in the background where it can't.
  * Safari mutes the microphone while the page is hidden rather than ending it (#379), and a muted
- * track records silence, so a mute counts as the microphone going away.
+ * track records silence, so a mute counts as the microphone going away. Chromium on Android does
+ * neither (#387): Android silences the microphone of an app in the background while the track stays
+ * live and unmuted, so there the page going hidden while recording counts as the microphone going
+ * away too.
  */
 import { pickFormat } from './format.js';
 import type { FinishResult, Recordings, Take } from './recordings.js';
@@ -67,6 +70,13 @@ export interface RecorderEnv {
 	now?: () => number;
 	/** Whether the page is hidden now. */
 	hidden?: () => boolean;
+	/** Calls `listener` when the page is hidden or shown; returns a function that stops it. */
+	onVisibility?: (listener: () => void) => () => void;
+	/**
+	 * Whether the browser lets the system silence the microphone while the page is hidden without
+	 * muting or ending the track (Chromium on Android, #387).
+	 */
+	silentWhenHidden?: () => boolean;
 }
 
 export interface Recorder {
@@ -144,14 +154,36 @@ function failure(error: unknown): { state: RecorderState; error: string } {
 	return { state: 'error', error: MESSAGES.failed };
 }
 
+/**
+ * Chromium on Android, from the browser's own description: `userAgentData` exists only in Chromium,
+ * and its user-agent string names both Android and Chrome (Firefox for Android's names no Chrome).
+ * Android silences the microphone of an app in the background, and Chromium doesn't keep it
+ * (its capture notification isn't a microphone foreground service), nor mute the track (#387).
+ */
+export function chromiumOnAndroid(
+	nav: { userAgent?: string; userAgentData?: { platform?: string } } | undefined
+): boolean {
+	if (nav?.userAgentData?.platform) return nav.userAgentData.platform === 'Android';
+	const ua = nav?.userAgent ?? '';
+	return /\bAndroid\b/.test(ua) && /\bChrome\//.test(ua);
+}
+
 /** The real browser's APIs, looked up when used. */
 function browser(env: RecorderEnv) {
 	const g = globalThis as {
-		navigator?: { mediaDevices?: Pick<MediaDevices, 'getUserMedia'> };
+		navigator?: {
+			mediaDevices?: Pick<MediaDevices, 'getUserMedia'>;
+			userAgent?: string;
+			userAgentData?: { platform?: string };
+		};
 		MediaRecorder?: MediaRecorderConstructor;
 		AudioContext?: new () => AudioContextLike;
 		isSecureContext?: boolean;
-		document?: { visibilityState?: string };
+		document?: {
+			visibilityState?: string;
+			addEventListener?(type: string, listener: () => void): void;
+			removeEventListener?(type: string, listener: () => void): void;
+		};
 	};
 	return {
 		media: env.media ?? g.navigator?.mediaDevices,
@@ -159,7 +191,15 @@ function browser(env: RecorderEnv) {
 		AudioContext: env.AudioContext === null ? undefined : (env.AudioContext ?? g.AudioContext),
 		secure: env.secure ?? g.isSecureContext ?? true,
 		now: env.now ?? Date.now,
-		hidden: env.hidden ?? (() => g.document?.visibilityState === 'hidden')
+		hidden: env.hidden ?? (() => g.document?.visibilityState === 'hidden'),
+		onVisibility:
+			env.onVisibility ??
+			((listener: () => void) => {
+				const doc = g.document;
+				doc?.addEventListener?.('visibilitychange', listener);
+				return () => doc?.removeEventListener?.('visibilitychange', listener);
+			}),
+		silentWhenHidden: env.silentWhenHidden ?? (() => chromiumOnAndroid(g.navigator))
 	};
 }
 
@@ -184,6 +224,8 @@ export function createRecorder(
 	/** Recorded before the current stretch (ms), and when the current one began. */
 	let before = 0;
 	let since = 0;
+	/** Stops listening for the page being hidden; set while recording where that silences it. */
+	let unwatch: (() => void) | null = null;
 	/** Bumped by every start, stop and discard, so a start that finishes late knows it's stale. */
 	let generation = 0;
 
@@ -199,6 +241,8 @@ export function createRecorder(
 	const elapsed = () => before + (state === 'recording' ? Math.max(0, now() - since) : 0);
 
 	function release() {
+		unwatch?.();
+		unwatch = null;
 		for (const track of stream?.getTracks() ?? []) {
 			track.onended = null;
 			track.onmute = null;
@@ -380,6 +424,17 @@ export function createRecorder(
 				return state;
 			}
 			set('recording');
+			if (api.silentWhenHidden()) {
+				// Paused, nothing is lost, and the microphone is back by the time Resume is tapped.
+				const check = () => {
+					if (state === 'recording' && api.hidden()) interrupted(MESSAGES.background);
+				};
+				unwatch = api.onVisibility(check);
+				// Hidden already (as the prompt resolved): no change will come.
+				check();
+				// `check` may have stopped it; TypeScript can't see that.
+				if ((state as RecorderState) !== 'recording') return state;
+			}
 			// Muted already (hidden as the prompt resolved, or by the system): no `mute` will come.
 			if (got.getAudioTracks().some((track) => track.muted)) interrupted(MESSAGES.ended);
 			return state;

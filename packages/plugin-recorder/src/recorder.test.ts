@@ -4,6 +4,7 @@ import {
 	DEFAULT_TIMESLICE,
 	MESSAGES,
 	audioConstraints,
+	chromiumOnAndroid,
 	createRecorder,
 	type MediaRecorderLike,
 	type RecorderEnv
@@ -288,6 +289,82 @@ describe('the recorder', () => {
 			expect(s.stream.track.stopped).toBe(true);
 		});
 
+		describe('where the system silences a hidden page without telling the track (#387)', () => {
+			/** Chromium on Android: the page's visibility, and the listeners told when it changes. */
+			function android(silent = true) {
+				let hidden = false;
+				const listeners = new Set<() => void>();
+				const s = setup({
+					hidden: () => hidden,
+					silentWhenHidden: () => silent,
+					onVisibility: (listener) => {
+						listeners.add(listener);
+						return () => listeners.delete(listener);
+					}
+				});
+				const set = (value: boolean) => {
+					hidden = value;
+					for (const l of [...listeners]) l();
+				};
+				return { ...s, listeners, hide: () => set(true), show: () => set(false) };
+			}
+
+			it('stops and saves the take when the page is hidden', async () => {
+				const s = android();
+				await s.recorder.start();
+				s.media().say('before the switch');
+				s.hide();
+				await settle();
+				await settle();
+				expect(s.recorder.state).toBe('idle');
+				expect(s.recorder.notice).toBe(MESSAGES.background);
+				expect(s.stream.track.stopped).toBe(true);
+				expect(s.listeners.size).toBe(0);
+				expect(await text((await s.recordings.get((await s.recordings.list())[0]!.id))!.blob)).toBe(
+					'before the switch'
+				);
+			});
+
+			it('keeps a paused take through a hidden page, and resumes it once shown', async () => {
+				const s = android();
+				await s.recorder.start();
+				s.recorder.pause();
+				s.hide();
+				s.show();
+				expect(s.recorder.state).toBe('paused');
+				s.recorder.resume();
+				expect(s.recorder.state).toBe('recording');
+				expect(s.recorder.notice).toBe('');
+			});
+
+			it('stops at once when the page is hidden as recording starts', async () => {
+				const s = android();
+				s.hide();
+				expect(await s.recorder.start()).toBe('idle');
+				await settle();
+				await settle();
+				expect(s.recorder.notice).toBe(MESSAGES.background);
+				expect(s.listeners.size).toBe(0);
+			});
+
+			it('stops listening when the take is stopped', async () => {
+				const s = android();
+				await s.recorder.start();
+				expect(s.listeners.size).toBe(1);
+				await s.recorder.stop();
+				expect(s.listeners.size).toBe(0);
+			});
+
+			it('keeps recording through a hidden page in other browsers', async () => {
+				const s = android(false);
+				await s.recorder.start();
+				s.hide();
+				await settle();
+				expect(s.recorder.state).toBe('recording');
+				expect(s.listeners.size).toBe(0);
+			});
+		});
+
 		it('saves what was recorded when the recorder fails', async () => {
 			const s = setup();
 			await s.recorder.start();
@@ -311,6 +388,39 @@ describe('the recorder', () => {
 		expect(s.recorder.state).toBe('idle');
 		expect(s.recorder.notice).toBe(MESSAGES.locked);
 		expect(await s.recordings.list()).toHaveLength(1);
+	});
+
+	it('tells Chromium on Android from other browsers (#387)', () => {
+		const chrome =
+			'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36';
+		expect(chromiumOnAndroid({ userAgent: chrome })).toBe(true);
+		expect(chromiumOnAndroid({ userAgent: chrome, userAgentData: { platform: 'Android' } })).toBe(
+			true
+		);
+		// "Desktop site" in Chrome for Android: the page asked for a computer's layout.
+		expect(chromiumOnAndroid({ userAgent: chrome, userAgentData: { platform: 'Linux' } })).toBe(
+			false
+		);
+		expect(
+			chromiumOnAndroid({
+				userAgent: 'Mozilla/5.0 (Android 14; Mobile; rv:146.0) Gecko/146.0 Firefox/146.0'
+			})
+		).toBe(false);
+		expect(
+			chromiumOnAndroid({
+				userAgent:
+					'Mozilla/5.0 (iPhone; CPU iPhone OS 18_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/143.0 Mobile/15E148 Safari/604.1'
+			})
+		).toBe(false);
+		expect(
+			chromiumOnAndroid({
+				userAgent:
+					'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36',
+				userAgentData: { platform: 'Linux' }
+			})
+		).toBe(false);
+		expect(chromiumOnAndroid({ userAgent: 'Node.js/22' })).toBe(false);
+		expect(chromiumOnAndroid(undefined)).toBe(false);
 	});
 
 	describe("can't start", () => {

@@ -21,8 +21,8 @@ The plugin gives the app one recorder as `app.recorder` and its recordings as `a
   kept, marked `recovered`; `app.recordings.recovered` resolves to their ids.
 - **With `@xcwds/plugin-lock`**, locking the app stops and saves the recording, and `notice` says why. Recovery waits
   until the app is unlocked, and runs again on each unlock.
-- **Closing** the app stops and saves the recording. Hiding the page doesn't: Android browsers keep
-  recording in the background (see Backgrounding below for the ones that don't).
+- **Closing** the app stops and saves the recording. Hiding the page doesn't, except where the
+  microphone goes quiet there (see Backgrounding below).
 
 | Option                                                    | Default            |                                                                   |
 | --------------------------------------------------------- | ------------------ | ----------------------------------------------------------------- |
@@ -93,7 +93,11 @@ A chunk is saved every 3 seconds (`timeslice`), so a crash loses at most the las
   mid-recording, it stops, saves what was recorded and says why in `notice`. Safari on iOS mutes
   the microphone while the page is hidden instead of ending it, so there a take stops and is saved
   when the app goes to the background. A take paused through a mute stays paused, and Resume saves
-  it instead of recording silence. It never claims to record in the background where it can't.
+  it instead of recording silence. Chrome and other Chromium browsers on Android send neither:
+  Android silences an app's microphone in the background while the track stays live, so there a
+  take stops and is saved as soon as the page is hidden, with the same notice (that includes
+  switching to another tab, which can't be told apart). A paused take stays paused. It never claims
+  to record in the background where it can't.
 - **Voice processing.** The browser's echo cancellation, noise suppression and automatic gain stay
   on by default, which suits voice notes. The options `echoCancellation`, `noiseSuppression` and
   `autoGainControl` can turn them off; they're constraints the browser may ignore. Safari takes
