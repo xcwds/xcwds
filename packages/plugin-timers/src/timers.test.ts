@@ -196,6 +196,50 @@ describe('the page', () => {
 		expect(timers.remaining(timers.get(long.id)!)).toBe(10 * t.MINUTE);
 	});
 
+	it('gives timers made in the same millisecond their own ids, kept across a reload (#393)', async () => {
+		fakeDevice();
+		// The same random part every time: what made `Date.now() + Math.random()` collide.
+		const random = vi.spyOn(Math, 'random').mockReturnValue(0.5);
+		try {
+			const storage = memoryStorage({
+				// Saved by another tab a moment ago, with the id this tab's clock would pick next.
+				'app:cooking-timer:timers': JSON.stringify([
+					{
+						id: NOW * 1000 + 500,
+						label: 'Other tab',
+						state: { duration: 1000, endsAt: null, pausedRemaining: 1000 }
+					},
+					// A corrupt id, past where `+ 1` changes a double.
+					{
+						id: 1e300,
+						label: 'Huge',
+						state: { duration: 1000, endsAt: null, pausedRemaining: 1000 }
+					}
+				])
+			});
+			const plugins = [[client, { storageKey: 'app:cooking-timer:timers' }]] as const;
+			const app = await buildTestApp({ plugins: [...plugins] }, { now: NOW, storage });
+			const made = ['One', 'Two', 'Three'].map((label) => app.timers!.create(label, t.MINUTE)!);
+			const ids = app.timers!.list().map((i) => i.id);
+			expect(new Set(ids).size).toBe(5);
+			for (const i of made) expect(Number.isSafeInteger(i.id)).toBe(true);
+			expect(made.map((i) => app.timers!.get(i.id)?.label)).toEqual(['One', 'Two', 'Three']);
+			await app.close();
+
+			const reloaded = await buildTestApp({ plugins: [...plugins] }, { now: NOW, storage });
+			expect(reloaded.timers!.list().map((i) => i.label)).toEqual([
+				'Other tab',
+				'Huge',
+				'One',
+				'Two',
+				'Three'
+			]);
+			await reloaded.close();
+		} finally {
+			random.mockRestore();
+		}
+	});
+
 	it('records the page a timer was started on, and keeps it across a reload', async () => {
 		fakeDevice();
 		const storage = memoryStorage({
