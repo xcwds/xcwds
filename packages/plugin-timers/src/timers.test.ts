@@ -208,6 +208,12 @@ describe('the page', () => {
 						id: NOW * 1000 + 500,
 						label: 'Other tab',
 						state: { duration: 1000, endsAt: null, pausedRemaining: 1000 }
+					},
+					// A corrupt id, past where `+ 1` changes a double.
+					{
+						id: 1e300,
+						label: 'Huge',
+						state: { duration: 1000, endsAt: null, pausedRemaining: 1000 }
 					}
 				])
 			});
@@ -215,14 +221,15 @@ describe('the page', () => {
 			const app = await buildTestApp({ plugins: [...plugins] }, { now: NOW, storage });
 			const made = ['One', 'Two', 'Three'].map((label) => app.timers!.create(label, t.MINUTE)!);
 			const ids = app.timers!.list().map((i) => i.id);
-			expect(new Set(ids).size).toBe(4);
-			for (const id of ids) expect(Number.isSafeInteger(id)).toBe(true);
+			expect(new Set(ids).size).toBe(5);
+			for (const i of made) expect(Number.isSafeInteger(i.id)).toBe(true);
 			expect(made.map((i) => app.timers!.get(i.id)?.label)).toEqual(['One', 'Two', 'Three']);
 			await app.close();
 
 			const reloaded = await buildTestApp({ plugins: [...plugins] }, { now: NOW, storage });
 			expect(reloaded.timers!.list().map((i) => i.label)).toEqual([
 				'Other tab',
+				'Huge',
 				'One',
 				'Two',
 				'Three'

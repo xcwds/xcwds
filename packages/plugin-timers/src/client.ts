@@ -93,7 +93,11 @@ const RING_EVERY = 3000;
  */
 function newId(list: readonly TimerItem[]): number {
 	let id = Date.now() * 1000 + Math.floor(Math.random() * 1000);
-	for (const item of list) if (item.id >= id) id = Math.floor(item.id) + 1;
+	for (const item of list) {
+		// An id past what a double counts exactly (only from a corrupt list) can't be raised above,
+		// and the time-based id is already below it.
+		if (item.id >= id && item.id < Number.MAX_SAFE_INTEGER) id = Math.floor(item.id) + 1;
+	}
 	return id;
 }
 
