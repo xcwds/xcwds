@@ -84,6 +84,19 @@ const TICK = 200;
 /** How often a finished timer beeps again, in ms. */
 const RING_EVERY = 3000;
 
+/**
+ * An id for a new timer, unique among `list` (the latest saved timers) and kept a whole number for
+ * the saved shape: the time in thousandths of a millisecond plus a random part, so two tabs that
+ * start one in the same moment don't pick the same id, raised above any id already in the list.
+ * `Date.now() + Math.random()` wasn't: at today's clock a double keeps only 1/4096 ms, so two
+ * timers made in one millisecond could share an id, and a reload dropped the second (#393).
+ */
+function newId(list: readonly TimerItem[]): number {
+	let id = Date.now() * 1000 + Math.floor(Math.random() * 1000);
+	for (const item of list) if (item.id >= id) id = Math.floor(item.id) + 1;
+	return id;
+}
+
 function parseItems(v: unknown): TimerItem[] | undefined {
 	if (!Array.isArray(v)) return undefined;
 	const items: TimerItem[] = [];
@@ -271,14 +284,16 @@ export default definePlugin(
 				primeAudio();
 				const duration = Math.min(Math.round(ms), t.MAX_DURATION);
 				const path = here();
-				const created: TimerItem = {
-					// Unique across tabs and reloads, and still a plain number for the saved shape.
-					id: Date.now() + Math.random(),
+				const fields = {
 					label: label.trim() || `${t.formatDuration(duration)} timer`,
 					state: t.start(t.timer(duration), Date.now()),
 					...(path === undefined ? {} : { path })
 				};
-				apply((list) => [...list, created]);
+				let created: TimerItem | undefined;
+				apply((list) => {
+					created = { id: newId(list), ...fields };
+					return [...list, created];
+				});
 				return created;
 			},
 			toggle(id) {
