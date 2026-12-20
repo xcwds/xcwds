@@ -316,8 +316,8 @@ the media manager mutes every camera, but not microphones, with
 back. So, unlike in Chrome, the track fires `mute`, then `unmute`, and stays `live`. The mute
 doesn't turn the camera off: that would take `media.getusermedia.camera.off_while_disabled.enabled`,
 which is off on Android ([`all.js`][ff-bg-off], [`SetDeviceMuted`][ff-bg-device]). Android does it
-instead: Firefox has no foreground service of the `camera` type ([manifest][ff-bg-fgs]), so once it
-isn't on screen, Android takes its camera away, sending `ERROR_CAMERA_DISABLED` and disconnecting
+instead: Firefox has no foreground service of the `camera` type ([manifest][ff-bg-fgs]), so while it's
+in the background, Android takes its camera away, sending `ERROR_CAMERA_DISABLED` and disconnecting
 it ([`opChanged`][aosp-cam-block]). libwebrtc stops capturing then ([`Camera2Session`][ff-bg-c2]),
 Gecko's handlers for that error and the disconnect do nothing ([`VideoCaptureAndroid`][ff-bg-vca]),
 and only screen capture can end a track that way ([`CamerasParent`][ff-bg-ended]). So when
@@ -533,7 +533,7 @@ WebKit, so it behaves like Safari.
 [ff-bg-child]: https://github.com/mozilla-firefox/firefox/blob/3b9fb2f9da7aca14f092375a815b3194d58f7607/dom/ipc/ContentChild.cpp#L2638-L2654
 [ff-bg-off]: https://github.com/mozilla-firefox/firefox/blob/3b9fb2f9da7aca14f092375a815b3194d58f7607/modules/libpref/init/all.js#L273-L275
 [ff-bg-device]: https://github.com/mozilla-firefox/firefox/blob/3b9fb2f9da7aca14f092375a815b3194d58f7607/dom/media/MediaManager.cpp#L4905-L4917
-[ff-bg-fgs]: https://github.com/mozilla-firefox/firefox/blob/3b9fb2f9da7aca14f092375a815b3194d58f7607/mobile/android/fenix/app/src/main/AndroidManifest.xml#L769-L785
+[ff-bg-fgs]: https://github.com/mozilla-firefox/firefox/blob/3b9fb2f9da7aca14f092375a815b3194d58f7607/mobile/android/fenix/app/src/main/AndroidManifest.xml
 [ff-bg-c2]: https://github.com/mozilla-firefox/firefox/blob/3b9fb2f9da7aca14f092375a815b3194d58f7607/third_party/libwebrtc/sdk/android/src/java/org/webrtc/Camera2Session.java#L95-L112
 [ff-bg-vca]: https://github.com/mozilla-firefox/firefox/blob/3b9fb2f9da7aca14f092375a815b3194d58f7607/dom/media/systemservices/android_video_capture/java/src/org/webrtc/videoengine/VideoCaptureAndroid.java#L230-L235
 [ff-bg-ended]: https://github.com/mozilla-firefox/firefox/blob/3b9fb2f9da7aca14f092375a815b3194d58f7607/dom/media/systemservices/CamerasParent.cpp#L405-L409
