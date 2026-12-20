@@ -9,10 +9,10 @@
  * the track ends or is muted, or the recorder fails mid-recording, it stops cleanly, keeps what was
  * recorded and says why in `notice`: it never claims to record in the background where it can't.
  * Safari mutes the microphone while the page is hidden rather than ending it (#379), and a muted
- * track records silence, so a mute counts as the microphone going away. Chromium on Android does
- * neither (#387): Android silences the microphone of an app in the background while the track stays
- * live and unmuted, so there the page going hidden while recording counts as the microphone going
- * away too.
+ * track records silence, so a mute counts as the microphone going away. Browsers on Android do
+ * neither (Chromium #387, Firefox #390): Android silences the microphone of an app in the background
+ * while the track stays live and unmuted, so there the page going hidden while recording counts as
+ * the microphone going away too.
  */
 import { pickFormat } from './format.js';
 import type { FinishResult, Recordings, Take } from './recordings.js';
@@ -74,7 +74,7 @@ export interface RecorderEnv {
 	onVisibility?: (listener: () => void) => () => void;
 	/**
 	 * Whether the browser lets the system silence the microphone while the page is hidden without
-	 * muting or ending the track (Chromium on Android, #387).
+	 * muting or ending the track (any browser on Android: Chromium #387, Firefox #390).
 	 */
 	silentWhenHidden?: () => boolean;
 }
@@ -155,17 +155,18 @@ function failure(error: unknown): { state: RecorderState; error: string } {
 }
 
 /**
- * Chromium on Android, from the browser's own description: `userAgentData` exists only in Chromium,
- * and its user-agent string names both Android and Chrome (Firefox for Android's names no Chrome).
- * Android silences the microphone of an app in the background, and Chromium doesn't keep it
- * (its capture notification isn't a microphone foreground service), nor mute the track (#387).
+ * A browser on Android, from its own description: `userAgentData` (Chromium only) names the
+ * platform, and otherwise the user-agent string names Android (Chrome's `Linux; Android 10; K`,
+ * Firefox for Android's `Android 14; Mobile; rv:…`). Android silences the microphone of an app in
+ * the background, and neither Chromium (#387) nor Firefox (#390) keeps it (their capture
+ * notifications aren't microphone foreground services) or mutes the track. A "Desktop site" page
+ * describes a computer instead, so it doesn't match.
  */
-export function chromiumOnAndroid(
+export function onAndroid(
 	nav: { userAgent?: string; userAgentData?: { platform?: string } } | undefined
 ): boolean {
 	if (nav?.userAgentData?.platform) return nav.userAgentData.platform === 'Android';
-	const ua = nav?.userAgent ?? '';
-	return /\bAndroid\b/.test(ua) && /\bChrome\//.test(ua);
+	return /\bAndroid\b/.test(nav?.userAgent ?? '');
 }
 
 /** The real browser's APIs, looked up when used. */
@@ -199,7 +200,7 @@ function browser(env: RecorderEnv) {
 				doc?.addEventListener?.('visibilitychange', listener);
 				return () => doc?.removeEventListener?.('visibilitychange', listener);
 			}),
-		silentWhenHidden: env.silentWhenHidden ?? (() => chromiumOnAndroid(g.navigator))
+		silentWhenHidden: env.silentWhenHidden ?? (() => onAndroid(g.navigator))
 	};
 }
 

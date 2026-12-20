@@ -4,7 +4,7 @@ import {
 	DEFAULT_TIMESLICE,
 	MESSAGES,
 	audioConstraints,
-	chromiumOnAndroid,
+	onAndroid,
 	createRecorder,
 	type MediaRecorderLike,
 	type RecorderEnv
@@ -290,7 +290,7 @@ describe('the recorder', () => {
 		});
 
 		describe('where the system silences a hidden page without telling the track (#387)', () => {
-			/** Chromium on Android: the page's visibility, and the listeners told when it changes. */
+			/** A browser on Android: the page's visibility, and the listeners told when it changes. */
 			function android(silent = true) {
 				let hidden = false;
 				const listeners = new Set<() => void>();
@@ -390,37 +390,46 @@ describe('the recorder', () => {
 		expect(await s.recordings.list()).toHaveLength(1);
 	});
 
-	it('tells Chromium on Android from other browsers (#387)', () => {
+	it('tells browsers on Android from other browsers (#387, #390)', () => {
 		const chrome =
 			'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36';
-		expect(chromiumOnAndroid({ userAgent: chrome })).toBe(true);
-		expect(chromiumOnAndroid({ userAgent: chrome, userAgentData: { platform: 'Android' } })).toBe(
-			true
-		);
+		expect(onAndroid({ userAgent: chrome })).toBe(true);
+		expect(onAndroid({ userAgent: chrome, userAgentData: { platform: 'Android' } })).toBe(true);
 		// "Desktop site" in Chrome for Android: the page asked for a computer's layout.
-		expect(chromiumOnAndroid({ userAgent: chrome, userAgentData: { platform: 'Linux' } })).toBe(
-			false
-		);
+		expect(onAndroid({ userAgent: chrome, userAgentData: { platform: 'Linux' } })).toBe(false);
+		// Firefox for Android has no `userAgentData`, and its user-agent string names no Chrome.
 		expect(
-			chromiumOnAndroid({
+			onAndroid({
 				userAgent: 'Mozilla/5.0 (Android 14; Mobile; rv:146.0) Gecko/146.0 Firefox/146.0'
+			})
+		).toBe(true);
+		// Firefox for Android on a tablet.
+		expect(
+			onAndroid({
+				userAgent: 'Mozilla/5.0 (Android 14; Tablet; rv:146.0) Gecko/146.0 Firefox/146.0'
+			})
+		).toBe(true);
+		// "Desktop site" in Firefox for Android describes Linux, as on a computer.
+		expect(
+			onAndroid({
+				userAgent: 'Mozilla/5.0 (X11; Linux x86_64; rv:146.0) Gecko/20100101 Firefox/146.0'
 			})
 		).toBe(false);
 		expect(
-			chromiumOnAndroid({
+			onAndroid({
 				userAgent:
 					'Mozilla/5.0 (iPhone; CPU iPhone OS 18_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/143.0 Mobile/15E148 Safari/604.1'
 			})
 		).toBe(false);
 		expect(
-			chromiumOnAndroid({
+			onAndroid({
 				userAgent:
 					'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36',
 				userAgentData: { platform: 'Linux' }
 			})
 		).toBe(false);
-		expect(chromiumOnAndroid({ userAgent: 'Node.js/22' })).toBe(false);
-		expect(chromiumOnAndroid(undefined)).toBe(false);
+		expect(onAndroid({ userAgent: 'Node.js/22' })).toBe(false);
+		expect(onAndroid(undefined)).toBe(false);
 	});
 
 	describe("can't start", () => {
