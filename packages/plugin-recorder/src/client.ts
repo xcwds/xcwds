@@ -17,8 +17,9 @@
  *   kept for it).
  * - **Closing.** `onClose` stops and saves the recording.
  *
- * Hiding the page doesn't stop it: Android browsers keep recording in the background. Where the
- * browser turns the microphone off instead, the recorder saves what was recorded and says why.
+ * Hiding the page stops it where the microphone goes quiet in the background: on Android, which
+ * silences it without telling the page, the recorder saves what was recorded and says why as soon
+ * as the page is hidden, and where the browser mutes or ends the track (Safari), when it does.
  * Imported at prerender too, so it only touches browser globals once the app boots.
  */
 import { definePlugin } from '@xcwds/core';
