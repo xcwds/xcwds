@@ -205,8 +205,12 @@ test('reorders, retakes, deletes and exports the pages', async ({ page }) => {
 	await expect(exportButton).toHaveText('Save');
 	await exportButton.click();
 	await expect.poll(() => downloads.length).toBe(2);
-	expect(downloads[0]).toMatch(/^scan-\d{8}-\d{6}-1\.jpg$/);
-	expect(downloads[1]).toMatch(/^scan-\d{8}-\d{6}-2\.jpg$/);
+	// The plugin starts them in page order, but the browser may report two back-to-back
+	// downloads either way round (#396), so check the names, not their order.
+	const [first, second] = [...downloads].sort();
+	const stamp = first.match(/^scan-(\d{8}-\d{6})-1\.jpg$/)?.[1];
+	expect(stamp, `first page's file: ${first}`).toBeDefined();
+	expect(second).toBe(`scan-${stamp}-2.jpg`);
 
 	// Start over takes a second tap.
 	const startOver = page.getByRole('button', { name: 'Start over' });
