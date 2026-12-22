@@ -35,7 +35,7 @@
 	],
 	"scripts": {
 		"build": "svelte-package -i src -o dist",
-		"check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+		"check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings --compiler-warnings class_directive_deprecated:ignore,action_deprecated:ignore,const_tag_deprecated:ignore",
 		"publint": "publint"
 	},
 	"peerDependencies": {

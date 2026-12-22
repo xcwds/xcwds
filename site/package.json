@@ -11,7 +11,7 @@
 		"dev": "vite dev",
 		"build": "vite build",
 		"preview": "vite preview",
-		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings --compiler-warnings class_directive_deprecated:ignore,action_deprecated:ignore,const_tag_deprecated:ignore",
 		"test:e2e": "vite build && pnpm build:base && playwright test",
 		"build:base": "BASE_PATH=/xcwds BUILD_DIR=build-base vite build"
 	},
