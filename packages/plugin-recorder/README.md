@@ -80,7 +80,9 @@ microphone here), `pause()`, `resume()`, `stop(name)`, `interrupt(reason)` (stop
 and `discard()`, with `state` (`idle`,
 `asking`, `recording`, `paused`, `denied`, `unavailable`, `error`), `elapsed()` (not counting
 pauses), `level()` (0 to 1 for -60 dB to 0 dB, for a meter, from an `AnalyserNode`) and `busy` (for `markBusy`).
-A chunk is saved every 3 seconds (`timeslice`), so a crash loses at most the last few.
+A chunk is saved every 3 seconds (`timeslice`), so a crash loses at most the last few. In MP4
+(Safari before iOS 18.4), WebKit's code hands over audio only every 10 seconds, so a crash there
+can lose up to 10 seconds.
 
 - **Formats differ by browser.** From `@xcwds/plugin-recorder/format`, `pickFormat` takes the
   first one `MediaRecorder.isTypeSupported` accepts: WebM/Opus (Chromium, Firefox, Safari 18.4
