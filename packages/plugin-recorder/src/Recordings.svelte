@@ -300,6 +300,7 @@
 							</div>
 						{/if}
 						{#if open?.id === r.id}
+							<!-- svelte-ignore a11y_autoplay (the player only opens when someone taps a recording to play it) -->
 							<audio class="w-full" src={open.url} controls autoplay data-testid="player"></audio>
 						{/if}
 						<div class="flex flex-wrap gap-2">
