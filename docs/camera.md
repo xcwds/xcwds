@@ -123,14 +123,16 @@ code, which is why both cells stay 📚 until a phone shows them.
 Safari's "Permission remembered" cell is 📚 from the same code, for WebKit's part only. WebKit
 stores no camera or microphone answer of its own across page loads: the grants above live in
 memory for the page. For any other request it asks the app showing the page, Safari or the Home
-Screen app, twice: whether the site already has the camera or microphone
-([`getUserMediaPermissionInfo`][wk-ask-query], through the delegate's `queryPermission`), and
-then whether to grant this request ([`askDelegateToDecide`][wk-ask-decide], through
-`requestMediaCapturePermissionForOrigin`, which can answer grant, deny or prompt). An app that
-answers neither gets WebKit's own prompt ([`UIDelegate`][wk-ask]). So whatever is remembered
-after a reload or a relaunch is the app's stored answer, such as Safari's per-site setting, and
-that code isn't WebKit's. Each launch of a Home Screen app loads a new page, so WebKit's grants
-never carry over; whether the Home Screen app keeps an answer of its own is what the 📱 asks.
+Screen app, whether to grant it ([`askDelegateToDecide`][wk-ask-decide], through
+`requestMediaCapturePermissionForOrigin`, which can answer grant, deny or prompt); an app that
+implements neither it nor its older private form gets WebKit's own prompt ([`UIDelegate`][wk-ask]). WebKit also
+asks the app whether the site already has the camera or microphone
+([`getUserMediaPermissionInfo`][wk-ask-query], through `queryPermission`), but that answer doesn't
+skip the prompt: it decides smaller things, such as whether a request that fails on a constraint
+is told which one ([`setHasPersistentAccess`][wk-ask-persistent]). So whatever is remembered after
+a reload or a relaunch is the app's stored answer, such as Safari's per-site setting, and that code
+isn't WebKit's. Each launch of a Home Screen app loads a new page, so WebKit's grants never carry
+over; whether the Home Screen app keeps an answer of its own is what the 📱 asks.
 
 `examples/minimal/e2e/camera-permission.test.ts` checks that the answer is remembered: it
 closes Chromium and launches it again on the same profile, as a person quits and reopens the
@@ -516,6 +518,7 @@ WebKit, so it behaves like Safari.
 [wk-ask]: https://github.com/WebKit/WebKit/blob/879192258084fd4740cb73a7c1551e1868b4bb2d/Source/WebKit/UIProcess/Cocoa/UIDelegate.mm#L1382-L1390
 [wk-ask-query]: https://github.com/WebKit/WebKit/blob/879192258084fd4740cb73a7c1551e1868b4bb2d/Source/WebKit/UIProcess/UserMediaPermissionRequestManagerProxy.cpp#L1060-L1080
 [wk-ask-decide]: https://github.com/WebKit/WebKit/blob/879192258084fd4740cb73a7c1551e1868b4bb2d/Source/WebKit/UIProcess/UserMediaPermissionRequestManagerProxy.cpp#L908-L931
+[wk-ask-persistent]: https://github.com/WebKit/WebKit/blob/879192258084fd4740cb73a7c1551e1868b4bb2d/Source/WebKit/UIProcess/UserMediaPermissionRequestManagerProxy.cpp#L788-L795
 [wk-reset]: https://github.com/WebKit/WebKit/blob/879192258084fd4740cb73a7c1551e1868b4bb2d/Source/WebKit/UIProcess/WebPageProxy.cpp#L11829
 [wk-watchdog]: https://github.com/WebKit/WebKit/blob/879192258084fd4740cb73a7c1551e1868b4bb2d/Source/WebKit/UIProcess/UserMediaPermissionRequestManagerProxy.cpp#L1372
 [wk-gesture]: https://github.com/WebKit/WebKit/blob/879192258084fd4740cb73a7c1551e1868b4bb2d/Source/WebKit/Shared/WebPreferencesDefaultValues.cpp#L142
