@@ -59,7 +59,7 @@ jobs:
           && github.event.issue.pull_request == null
           && contains(fromJSON('["refinement requested","answered in comments"]'), github.event.label.name))
       ))
-    uses: xcwds/xcwds/.github/workflows/agent.yml@main
+    uses: xcwds/xcwds/.github/workflows/agent.yml@c4a9de5a3cbf206353855834435b3176f8f2ad4b # main
     with:
       prompt: .github/agents/labeling.md
       repos: both

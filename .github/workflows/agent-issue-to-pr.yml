@@ -57,7 +57,7 @@ jobs:
       !cancelled() && !failure()
       && (github.event_name == 'workflow_dispatch'
         || (github.event_name == 'schedule' && vars.AGENT_ISSUE_TO_PR == 'on'))
-    uses: xcwds/xcwds/.github/workflows/agent.yml@main
+    uses: xcwds/xcwds/.github/workflows/agent.yml@c4a9de5a3cbf206353855834435b3176f8f2ad4b # main
     with:
       prompt: .github/agents/issue-to-pr.md
       repos: both
