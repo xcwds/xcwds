@@ -50,7 +50,7 @@
 				>
 					{message(t)}
 				</button>
-				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+				<!-- eslint-disable svelte/no-navigation-without-resolve -- href() resolves the path -->
 				<a
 					href={`${href(t.action.path)}${t.action.hash ?? ''}`}
 					class="flex min-h-11 items-center rounded-full px-3 font-semibold underline"
@@ -58,6 +58,7 @@
 				>
 					{t.action.label}
 				</a>
+				<!-- eslint-enable svelte/no-navigation-without-resolve -->
 			</div>
 		{:else}
 			<button
